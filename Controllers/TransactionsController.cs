@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using MiniFinTrack.Api.Models;
-using MiniFinTrack.Api.Services;
 using MiniFinTrack.Api.Dtos;
+using MiniFinTrack.Api.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace MiniFinTrack.Api.Controllers;
 
@@ -9,23 +10,25 @@ namespace MiniFinTrack.Api.Controllers;
 [Route("api/transactions")]
 public class TransactionsController : ControllerBase
 {
-    private readonly TransactionStore _store;
 
-    public TransactionsController(TransactionStore store)
+    private readonly FinTrackDbContext _context;
+
+    public TransactionsController(FinTrackDbContext context)
     {
-        _store = store;
+        _context = context;
     }
 
     [HttpGet]
-    public IActionResult GetAllTransactions()
+    public async Task<IActionResult> GetAllTransactions()
     {
-        return Ok(_store.GetAll());
+        List<Transaction> transactions = await _context.Transactions.ToListAsync();
+        return Ok(transactions);
     }
 
     [HttpGet("{id:int}")]
-    public IActionResult GetTransactionById(int id)
+    public async Task<IActionResult> GetTransactionById(int id)
     {
-        Transaction? transaction = _store.GetById(id);
+        Transaction? transaction = await _context.Transactions.FindAsync(id);
         if(transaction == null)
         {
             return NotFound();
@@ -34,7 +37,7 @@ public class TransactionsController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult CreateTransaction([FromBody] CreateTransactionDto dto)
+    public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionDto dto)
     {
         Transaction transaction = new Transaction
         {
@@ -42,44 +45,42 @@ public class TransactionsController : ControllerBase
         Amount = dto.Amount,
         Category = dto.Category
         };
-        Transaction createdTransaction = _store.AddTransaction(transaction);
+        _context.Transactions.Add(transaction);
+        await _context.SaveChangesAsync();
 
         return CreatedAtAction(
             nameof(GetTransactionById),
-            new { id = createdTransaction.Id},
-            createdTransaction
+            new { id = transaction.Id},
+            transaction
         );
     }
 
     [HttpPut("{id:int}")]
-    public IActionResult UpdateTransaction(int id,[FromBody] UpdateTransactionDto dto)
+    public async Task<IActionResult> UpdateTransaction(int id,[FromBody] UpdateTransactionDto dto)
     {
-        Transaction transaction = new Transaction
-        {
-        Description = dto.Description,
-        Amount = dto.Amount,
-        Category = dto.Category
-        };
-        bool updated = _store.UpdateTransaction(id, transaction);
-        if(updated)
-        {
-            return NoContent();
-        } else
+        Transaction? transaction = await _context.Transactions.FindAsync(id);
+        if(transaction == null)
         {
             return NotFound();
-        }
+        } 
+        transaction.Description = dto.Description;
+        transaction.Amount = dto.Amount;
+        transaction.Category = dto.Category;
+        await _context.SaveChangesAsync();
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]
-    public IActionResult DeleteTransaction(int id)
+    public async Task<IActionResult> DeleteTransaction(int id)
     {
-        if(_store.DeleteTransaction(id))
+        Transaction? transaction = await _context.Transactions.FindAsync(id);
+        if(transaction == null)
         {
-            return NoContent();
-        } else
-        {
-           return NotFound();
-        }
+            return NotFound();
+        } 
+         _context.Transactions.Remove(transaction);
+         await _context.SaveChangesAsync();
+          return NoContent();
     }
     
 }
