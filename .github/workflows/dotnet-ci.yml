@@ -1,0 +1,54 @@
+
+name: MiniFinTrack CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    env:
+      FINTRACK_TEST_CONNECTION: "Host=127.0.0.1;Port=5432;Database=fintrack_test_db;Username=postgres;Password=ci_test_password"
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: fintrack_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fintrack_test_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore MiniFinTrack.Tests/MiniFinTrack.Tests.csproj
+
+      - name: Build application and tests
+        run: dotnet build MiniFinTrack.Tests/MiniFinTrack.Tests.csproj --no-restore
+
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 10.0.14
+
+      - name: Apply test database migrations
+        run: dotnet ef database update --project MiniFinTrack.Api --connection "$FINTRACK_TEST_CONNECTION"
+
+      - name: Run automated tests
+        run: dotnet test MiniFinTrack.Tests/MiniFinTrack.Tests.csproj --no-build

@@ -55,43 +55,102 @@ public class TransactionsApiTests
         Assert.True(canConnect);
     }
     [Fact]
-public async Task PostTransaction_WithValidData_CanBeRetrieved()
-{
-    // Arrange
-    using var factory = new FinTrackWebApplicationFactory();
-    using var client = factory.CreateClient();
-    var transaction = new
-        {
-           Description = "Coffee",
-           Amount = 5.50m,
-           Category = "Expense"
-            };
-    // Act
-    var postResponse = await client.PostAsJsonAsync(
-    "/api/transactions",
-    transaction);
-    // Assert
-    Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
-    var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
-    Assert.NotNull(created);
-    try
-        {
+    public async Task PostTransaction_WithValidData_CanBeRetrieved()
+    {
+        // Arrange
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();
+        var transaction = new
+            {
+            Description = "Coffee",
+            Amount = 5.50m,
+            Category = "Expense"
+                };
+        // Act
+        var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        transaction);
+        // Assert
+        Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
+        var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
+        Assert.NotNull(created);
+        try
+            {
                 var getResponse = await client.GetAsync($"/api/transactions/{created.Id}");
-    Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
-    var retrieved =
-    await getResponse.Content.ReadFromJsonAsync<Transaction>();
+                Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+                var retrieved =
+                await getResponse.Content.ReadFromJsonAsync<Transaction>();
 
-    Assert.NotNull(retrieved);
-    Assert.Equal(created.Id, retrieved.Id);
-    Assert.Equal(transaction.Description,retrieved.Description);
-    Assert.Equal(transaction.Amount,retrieved.Amount);
-    Assert.Equal(transaction.Category,retrieved.Category);
+                Assert.NotNull(retrieved);
+                Assert.Equal(created.Id, retrieved.Id);
+                Assert.Equal(transaction.Description,retrieved.Description);
+                Assert.Equal(transaction.Amount,retrieved.Amount);
+                Assert.Equal(transaction.Category,retrieved.Category);
+            }
+        finally
+            {
+                var deleteResponse = await client.DeleteAsync($"/api/transactions/{created.Id}");
+                Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+                var afterDeleteResponse = await client.GetAsync($"/api/transactions/{created.Id}");
+                Assert.Equal(HttpStatusCode.NotFound, afterDeleteResponse.StatusCode);
+            }
         }
-    finally
-        {
-            await client.DeleteAsync($"/api/transactions/{created.Id}");
-        }
+     [Fact]
+    public async Task GetTransaction_WithNonexistentId_ReturnsNotFound()
+    {
+        // Arrange
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client =  factory.CreateClient();
+        // Act
+        var getResponse = await client.GetAsync($"/api/transactions/999999999");
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound,getResponse.StatusCode);
+    }
+    [Fact]
+    public async Task PostTransaction_WithZeroAmount_ReturnsBadRequest()
+    {
+         var transaction = new
+            {
+            Description = "Coffee",
+            Amount = 0m,
+            Category = "Expense"
+            };
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();
+         var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        transaction);
+        Assert.Equal(HttpStatusCode.BadRequest,postResponse.StatusCode);
+    }
+    [Fact]
+    public async Task PostTransaction_WithInvalidCategory_ReturnsBadRequest()
+    {
+         var transaction = new
+            {
+            Description = "Coffee",
+            Amount = 5.50m,
+            Category = "Shopping"
+            };
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();
+         var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        transaction);
+        Assert.Equal(HttpStatusCode.BadRequest,postResponse.StatusCode);
+    }
+    [Fact]
+    public async Task GetTransactions_WhenDatabaseUnavailable_ReturnsInternalServerError()
+    {
+        // Arrange
+        using var factory = new BrokenDatabaseWebApplicationFactory();
+        using var client = factory.CreateClient();
+        // Act
+        var getResponse = await client.GetAsync("/api/transactions");
+        // Assert
+        Assert.Equal(HttpStatusCode.InternalServerError,getResponse.StatusCode);
+        string body = await getResponse.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Username=test_failure_user", body);
+        Assert.DoesNotContain("NpgsqlException",body);
 
-
-}
+    }
 }
