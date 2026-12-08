@@ -1,31 +1,51 @@
 # MiniFinTrack — Personal Finance REST API
 
+![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![C#](https://img.shields.io/badge/Language-C%23-239120)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
+![Tests](https://img.shields.io/badge/Tests-20%20Passing-brightgreen)
+[![MiniFinTrack CI](https://github.com/YasminMcodes/mini-fintrack/actions/workflows/dotnet-ci.yml/badge.svg)](https://github.com/YasminMcodes/mini-fintrack/actions/workflows/dotnet-ci.yml)
+
 MiniFinTrack is a personal finance REST API built with **C#, ASP.NET Core (.NET 10), Entity Framework Core, and PostgreSQL**.
 
-The project is being developed through hands-on learning, with a focus on understanding backend development fundamentals, building maintainable applications, and applying practical software engineering principles.
+The project was developed as part of a hands-on backend development learning journey, focusing on clean application structure, RESTful API design, data persistence, validation, automated testing, error handling, and continuous integration.
 
-MiniFinTrack is the backend foundation for **FinTrack**, a planned full-stack personal finance management application with an Angular frontend.
+MiniFinTrack serves as the backend foundation for **FinTrack**, a planned full-stack personal finance management application with an Angular frontend.
 
 ## Project Overview
 
-MiniFinTrack provides RESTful endpoints for creating, retrieving, updating, and deleting financial transactions.
+MiniFinTrack provides RESTful endpoints to create, retrieve, update, and delete financial transactions.
 
 Transactions are stored persistently in PostgreSQL using Entity Framework Core.
 
-The project also includes automated unit and integration tests to verify financial calculations, transaction validation, and API behavior.
+The project also demonstrates practical backend engineering concepts, including:
+
+- Dependency injection and asynchronous database operations
+- Data Transfer Objects (DTOs) and request validation
+- Centralized exception handling
+- Unit and HTTP integration testing
+- Dedicated PostgreSQL test database
+- Environment-based test configuration
+- Automated builds and tests through GitHub Actions
 
 ## Technologies
 
-- **Language:** C#
-- **Framework:** .NET 10 / ASP.NET Core Web API
-- **Database:** PostgreSQL
-- **ORM:** Entity Framework Core
-- **Database provider:** Npgsql
-- **Testing:** xUnit, ASP.NET Core WebApplicationFactory
-- **API testing:** curl, HttpClient
-- **Version control:** Git and GitHub
+| Category | Technology |
+|---|---|
+| Language | C# |
+| Framework | .NET 10, ASP.NET Core Web API |
+| Database | PostgreSQL |
+| ORM | Entity Framework Core |
+| Database provider | Npgsql |
+| Testing framework | xUnit |
+| Integration testing | ASP.NET Core WebApplicationFactory, HttpClient |
+| API testing | curl |
+| Continuous integration | GitHub Actions |
+| Version control | Git and GitHub |
 
 ## Current Features
+
+### Transaction Management
 
 - Create financial transactions
 - Retrieve all transactions
@@ -33,15 +53,38 @@ The project also includes automated unit and integration tests to verify financi
 - Update existing transactions
 - Delete transactions
 - Persistent PostgreSQL storage
+
+### Application Architecture
+
+- ASP.NET Core controllers and routing
 - Entity Framework Core database migrations
 - Data Transfer Objects (DTOs)
 - Transaction validation using DataAnnotations
 - Dependency injection
 - Asynchronous database operations
 - Financial balance calculation
+
+### API Reliability
+
+- Automatic request validation
+- `400 Bad Request` for invalid input
+- `404 Not Found` for nonexistent transactions
+- Centralized exception handling for unexpected errors
+- `500 Internal Server Error` responses for unhandled failures
+- Problem Details support for error responses
+
+### Testing and Automation
+
 - Automated unit tests
 - HTTP API integration tests
 - Dedicated PostgreSQL test database
+- Environment-variable-based test configuration
+- Database-name safety guard for integration tests
+- Integration test cleanup
+- Simulated database connection failures
+- Automated CI builds and tests using GitHub Actions
+
+**Current milestone: 20 passing automated tests and a successful GitHub Actions CI workflow.**
 
 ## API Endpoints
 
@@ -53,7 +96,9 @@ The project also includes automated unit and integration tests to verify financi
 | PUT | `/api/transactions/{id}` | Update an existing transaction | 204 No Content |
 | DELETE | `/api/transactions/{id}` | Delete a transaction | 204 No Content |
 
-Invalid request data returns `400 Bad Request`. Requests for nonexistent transactions return `404 Not Found`.
+Invalid request data returns `400 Bad Request`, while requests for nonexistent transactions return `404 Not Found`.
+
+Unexpected server failures are handled through centralized exception handling.
 
 ### Example: Create a Transaction
 
@@ -85,7 +130,11 @@ The transaction ID is generated by the database.
 ## Project Structure
 
 ```text
-MiniFinTrack.Workspace/
+mini-fintrack/
+├── .github/
+│   └── workflows/
+│       └── dotnet-ci.yml
+│
 ├── MiniFinTrack.Api/
 │   ├── Controllers/
 │   │   └── TransactionsController.cs
@@ -105,6 +154,7 @@ MiniFinTrack.Workspace/
 │   ├── TransactionValidationTests.cs
 │   ├── TransactionsApiTests.cs
 │   ├── FinTrackWebApplicationFactory.cs
+│   ├── BrokenDatabaseWebApplicationFactory.cs
 │   └── MiniFinTrack.Tests.csproj
 │
 ├── .gitignore
@@ -117,28 +167,38 @@ MiniFinTrack.Workspace/
 
 - .NET 10 SDK
 - PostgreSQL
-- EF Core CLI tools (`dotnet-ef`), for database migrations
+- EF Core CLI tools (`dotnet-ef`) for database migrations
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YasminMcodes/mini-fintrack-api.git
-cd mini-fintrack-api
+git clone https://github.com/YasminMcodes/mini-fintrack.git
+cd mini-fintrack
 ```
 
 ### 2. Configure PostgreSQL
 
 Create a local PostgreSQL database named `fintrack_db`, or use a database name of your choice.
 
-Configure the `DefaultConnection` connection string in the API project's local configuration, environment variables, or .NET user secrets.
+Configure the API's `DefaultConnection` connection string through local configuration, environment variables, or .NET user secrets.
 
-Example for a local development environment:
+Example connection string:
 
 ```text
 Host=localhost;Port=5432;Database=fintrack_db;Username=YOUR_POSTGRES_USER
 ```
 
-Include authentication credentials when required by your PostgreSQL setup. Do not commit passwords or secrets to Git.
+For environment-variable configuration on macOS/Linux:
+
+```bash
+export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=fintrack_db;Username=YOUR_POSTGRES_USER"
+```
+
+The double underscore (`__`) represents a configuration section separator in ASP.NET Core.
+
+Include the required authentication credentials for your PostgreSQL environment.
+
+Do not commit passwords or secrets to Git.
 
 ### 3. Apply Database Migrations
 
@@ -156,25 +216,33 @@ This applies the existing EF Core migrations to the configured database.
 dotnet run --project MiniFinTrack.Api
 ```
 
-The API will start using its configured development launch settings.
+The API starts using its configured development launch settings.
 
-The endpoints are available under:
+Endpoints are available under:
 
 ```text
 /api/transactions
 ```
 
-For the current development configuration, the HTTP address has been `http://localhost:5030`.
+For the current local development setup, the API has used:
+
+```text
+http://localhost:5030
+```
+
+The actual listening address is shown in the terminal when the application starts.
 
 ## Automated Testing
 
 MiniFinTrack uses **xUnit** for automated testing.
 
+The test suite includes unit tests and HTTP integration tests that validate both application behavior and database interactions.
+
 ### Unit Tests
 
-Unit tests verify individual behaviors such as:
+Unit tests verify individual behaviors, including:
 
-- Balance calculations
+- Financial balance calculations
 - Decimal financial amounts
 - Negative balances
 - Valid transaction data
@@ -186,15 +254,43 @@ Unit tests verify individual behaviors such as:
 Integration tests use `WebApplicationFactory` and `HttpClient` to verify:
 
 - Invalid POST requests return `400 Bad Request`
-- The test application uses the dedicated PostgreSQL database configuration
+- Requests for nonexistent transactions return `404 Not Found`
+- Valid transactions can be created and retrieved
+- Test requests use a dedicated PostgreSQL database
 - EF Core can connect to PostgreSQL
-- Valid transactions can be created and retrieved through HTTP endpoints
+- Database connection failures return `500 Internal Server Error`
+- Error responses do not expose specific internal connection details
+- Created test transactions are removed during cleanup
+
+### Test Database Configuration
+
+Database integration tests use a separate PostgreSQL database named:
+
+```text
+fintrack_test_db
+```
+
+The test connection string is supplied through the `FINTRACK_TEST_CONNECTION` environment variable rather than hardcoded into the test factory.
+
+For macOS/Linux:
+
+```bash
+export FINTRACK_TEST_CONNECTION="Host=localhost;Port=5432;Database=fintrack_test_db;Username=YOUR_POSTGRES_USER"
+```
+
+Create the test database and apply its migrations before running database integration tests.
+
+```bash
+dotnet ef database update \
+  --project MiniFinTrack.Api \
+  --connection "$FINTRACK_TEST_CONNECTION"
+```
+
+The integration test factory validates the configured database name to help prevent tests from accidentally targeting the development database.
+
+The test database should be disposable and contain no valuable information.
 
 ### Running Tests
-
-The integration tests currently require a local PostgreSQL database named `fintrack_test_db`, with the existing EF Core migrations applied.
-
-The test factory uses a local PostgreSQL connection configured for the development machine. Update its connection settings for your environment before running database integration tests.
 
 From the repository root:
 
@@ -202,15 +298,65 @@ From the repository root:
 dotnet test MiniFinTrack.Tests/MiniFinTrack.Tests.csproj
 ```
 
-**Current milestone: 16 passing automated tests.**
+**Latest verified local result:**
 
-The integration tests use a separate test database and perform cleanup for the transaction created during the POST/GET integration test.
+```text
+Test summary: total: 20, failed: 0,
+succeeded: 20, skipped: 0
+
+Build succeeded
+```
+
+## Continuous Integration — GitHub Actions
+
+MiniFinTrack uses GitHub Actions to automatically build and test the project.
+
+The workflow is defined in:
+
+```text
+.github/workflows/dotnet-ci.yml
+```
+
+### Workflow Triggers
+
+The CI pipeline runs when:
+
+- Code is pushed to the `main` branch
+- A pull request targets the `main` branch
+
+### Workflow Steps
+
+1. Check out the repository.
+2. Set up the .NET 10 SDK.
+3. Start a temporary PostgreSQL 17 service.
+4. Restore NuGet dependencies.
+5. Build the API and test projects.
+6. Install the EF Core CLI tools.
+7. Apply EF Core migrations to the test database.
+8. Execute the automated test suite.
+9. Report the workflow result on GitHub.
+
+The CI workflow configures its own PostgreSQL connection string through an environment variable, allowing integration tests to run independently of the developer's local database credentials.
+
+### CI Status
+
+**First GitHub Actions workflow: completed successfully.**
+
+The project can be built and tested in a separate GitHub-hosted environment.
+
+View the workflow results in the [GitHub Actions tab](https://github.com/YasminMcodes/mini-fintrack/actions).
 
 ## Learning Progress
 
+### C# and Object-Oriented Programming
+
 - [x] C# fundamentals
 - [x] Object-oriented programming
+- [x] Inheritance and polymorphism
 - [x] LINQ and asynchronous programming fundamentals
+
+### ASP.NET Core and Databases
+
 - [x] ASP.NET Core Web API fundamentals
 - [x] Controllers and routing
 - [x] Dependency injection and service lifetimes
@@ -220,25 +366,49 @@ The integration tests use a separate test database and perform cleanup for the t
 - [x] Entity Framework Core
 - [x] PostgreSQL integration
 - [x] Database migrations
+
+### Testing and Reliability
+
 - [x] Automated unit testing with xUnit
-- [x] API integration testing
+- [x] HTTP API integration testing
 - [x] Dedicated integration test database
-- [ ] Improved error handling and validation coverage
+- [x] Additional API validation coverage
+- [x] Centralized exception handling
+- [x] Simulated database failure testing
+- [x] Environment-based test configuration
+- [x] Database-name safety guard
+- [x] Integration test cleanup
+- [x] GitHub Actions continuous integration
+- [x] First successful CI workflow
+
+### Upcoming Development
+
+- [ ] Authentication and authorization
+- [ ] User-specific transaction management
+- [ ] Expanded financial calculations and reporting
+- [ ] Additional automated tests
 - [ ] Stronger integration test isolation
-- [ ] GitHub Actions continuous integration
 - [ ] Angular frontend integration
+- [ ] Full-stack FinTrack application
 
 ## Planned Improvements
 
-- Improve API error handling and response consistency
-- Expand automated test coverage
-- Strengthen test database isolation and configuration
-- Add GitHub Actions for automated builds and tests
-- Introduce additional personal finance features
+- Introduce authentication and authorization
+- Associate financial transactions with individual users
+- Expand transaction filtering and financial reporting
+- Improve integration test isolation
+- Add more comprehensive API test coverage
+- Develop additional personal finance features
 - Build an Angular frontend for the full FinTrack application
 
 ## Project Status
 
-**Active development — Backend fundamentals and initial automated testing completed.**
+**Active development — Seven-day backend fundamentals sprint completed.**
 
-MiniFinTrack is an evolving learning and portfolio project. The next development phase focuses on backend reliability, testing improvements, and preparing the API for integration with the future Angular frontend.
+MiniFinTrack currently includes a functional REST API, persistent PostgreSQL storage, request validation, centralized exception handling, 20 passing automated tests, and a successful GitHub Actions CI pipeline.
+
+The next development phase focuses on expanding backend functionality and preparing the API for integration with the future Angular frontend.
+
+---
+
+*MiniFinTrack is a personal learning and portfolio project developed to strengthen practical C#/.NET backend engineering skills.*
