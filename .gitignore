@@ -485,3 +485,7 @@ $RECYCLE.BIN/
 
 # Local secrets
 secrets.json
+# Angular / Node.js
+**/node_modules/
+**/dist/
+**/.angular/

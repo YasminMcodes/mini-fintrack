@@ -1,0 +1,5 @@
+<h1>FinTrack</h1>
+<button (click)="toggleTransactions()">{{showTransactions ? "Hide transactions" : "Show Transactions"}}</button>
+@if (showTransactions) {
+  <app-transaction-list [transactions]="transactions" />
+}
