@@ -6,7 +6,9 @@
 ![Tests](https://img.shields.io/badge/Tests-20%20Passing-brightgreen)
 [![MiniFinTrack CI](https://github.com/YasminMcodes/mini-fintrack/actions/workflows/dotnet-ci.yml/badge.svg)](https://github.com/YasminMcodes/mini-fintrack/actions/workflows/dotnet-ci.yml)
 
-MiniFinTrack is a personal finance REST API built with **C#, ASP.NET Core (.NET 10), Entity Framework Core, and PostgreSQL**.
+MiniFinTrack serves as the backend foundation for **FinTrack**, a full-stack personal finance management application currently under development with **Angular and TypeScript**.
+
+The Angular frontend is being developed incrementally, with an emphasis on reusable components, typed data models, and integration with the existing ASP.NET Core REST API.
 
 The project was developed as part of a hands-on backend development learning journey, focusing on clean application structure, RESTful API design, data persistence, validation, automated testing, error handling, and continuous integration.
 
@@ -134,29 +136,22 @@ mini-fintrack/
 ├── .github/
 │   └── workflows/
 │       └── dotnet-ci.yml
-│
 ├── MiniFinTrack.Api/
-│   ├── Controllers/
-│   │   └── TransactionsController.cs
-│   ├── Data/
-│   │   └── FinTrackDbContext.cs
-│   ├── Dtos/
-│   ├── Migrations/
-│   ├── Models/
-│   │   └── Transaction.cs
-│   ├── Services/
-│   │   └── BalanceCalculator.cs
-│   ├── Program.cs
-│   └── MiniFinTrack.Api.csproj
-│
 ├── MiniFinTrack.Tests/
-│   ├── BalanceCalculatorTests.cs
-│   ├── TransactionValidationTests.cs
-│   ├── TransactionsApiTests.cs
-│   ├── FinTrackWebApplicationFactory.cs
-│   ├── BrokenDatabaseWebApplicationFactory.cs
-│   └── MiniFinTrack.Tests.csproj
-│
+├── fintrack-web/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── models/
+│   │   │   │   └── transaction.ts
+│   │   │   ├── components/
+│   │   │   │   └── transaction-list/
+│   │   │   ├── app.ts
+│   │   │   ├── app.html
+│   │   │   └── app.css
+│   │   └── main.ts
+│   ├── angular.json
+│   ├── package.json
+│   └── package-lock.json
 ├── .gitignore
 └── README.md
 ```
@@ -231,6 +226,58 @@ http://localhost:5030
 ```
 
 The actual listening address is shown in the terminal when the application starts.
+
+## Angular Frontend — FinTrack
+
+The FinTrack frontend is being developed using Angular and TypeScript.
+
+### Current Frontend Features
+
+- Angular application initialized with routing support.
+- TypeScript `Transaction` interface for financial transaction data.
+- Reusable `TransactionList` component.
+- Parent-to-child data communication using Angular inputs.
+- Dynamic transaction rendering with Angular's `@for` control flow.
+- Show/hide transaction interaction using event binding and conditional rendering.
+- Successful Angular production build.
+
+**Current limitation:** The frontend displays sample transactions stored in the root component. It is not yet connected to the ASP.NET Core API.
+
+### Running the Frontend
+
+Prerequisites:
+- A Node.js version compatible with the installed Angular CLI.
+- npm.
+
+From the repository root:
+
+```bash
+cd fintrack-web
+npm ci
+npm start
+```
+
+Open the development server address displayed in the terminal, typically:
+
+`http://localhost:4200`
+
+### Building the Frontend
+
+```bash
+npm run build
+```
+
+This compiles the Angular application and generates production build files in `dist/`.
+
+### Upcoming Frontend Features
+
+- Angular routing and page components.
+- HTTP integration with the ASP.NET Core API.
+- Transaction creation, editing, and deletion.
+- Financial summary dashboard.
+- Transaction filtering.
+- Loading, validation, and error states.
+- Automated frontend tests.
 
 ## Automated Testing
 
@@ -381,6 +428,21 @@ View the workflow results in the [GitHub Actions tab](https://github.com/YasminM
 - [x] GitHub Actions continuous integration
 - [x] First successful CI workflow
 
+### Angular Frontend
+
+- [x] Angular project initialization
+- [x] TypeScript interfaces and typed arrays
+- [x] Angular components and templates
+- [x] Parent-to-child communication using inputs
+- [x] Angular interpolation and control flow
+- [x] Event binding and conditional rendering
+- [x] Angular production build
+- [ ] Angular routing
+- [ ] ASP.NET Core API integration
+- [ ] Transaction forms and CRUD operations
+- [ ] Financial dashboard
+- [ ] Frontend automated tests
+
 ### Upcoming Development
 
 - [ ] Authentication and authorization
@@ -403,12 +465,13 @@ View the workflow results in the [GitHub Actions tab](https://github.com/YasminM
 
 ## Project Status
 
-**Active development — Seven-day backend fundamentals sprint completed.**
+**Active development — Backend foundation completed; Angular frontend development in progress.**
 
-MiniFinTrack currently includes a functional REST API, persistent PostgreSQL storage, request validation, centralized exception handling, 20 passing automated tests, and a successful GitHub Actions CI pipeline.
+The backend currently includes a functional ASP.NET Core REST API, PostgreSQL persistence, validation, centralized exception handling, 20 passing automated tests, and a successful GitHub Actions CI pipeline.
 
-The next development phase focuses on expanding backend functionality and preparing the API for integration with the future Angular frontend.
+The Angular frontend has been initialized and currently demonstrates reusable components, typed transaction models, parent-to-child data binding, and basic user interactions using sample data.
 
+The next development milestone is to introduce Angular routing and connect the frontend to the existing backend API.
 ---
 
 *MiniFinTrack is a personal learning and portfolio project developed to strengthen practical C#/.NET backend engineering skills.*
