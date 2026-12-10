@@ -437,7 +437,7 @@ View the workflow results in the [GitHub Actions tab](https://github.com/YasminM
 - [x] Angular interpolation and control flow
 - [x] Event binding and conditional rendering
 - [x] Angular production build
-- [ ] Angular routing
+- [x] Angular routing
 - [ ] ASP.NET Core API integration
 - [ ] Transaction forms and CRUD operations
 - [ ] Financial dashboard
