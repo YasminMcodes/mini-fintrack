@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
-import type { Transaction } from '../../models/transaction';
+import { Component, inject, signal } from '@angular/core';
+import type { Transaction as TransactionModel } from '../../models/transaction';
 import {TransactionList} from '../../components/transaction-list/transaction-list';
+import {Transaction} from '../../services/transaction';
 @Component({
   imports: [TransactionList],
   selector: 'app-transactions-page',
@@ -8,10 +9,18 @@ import {TransactionList} from '../../components/transaction-list/transaction-lis
   templateUrl: './transactions-page.html',
 })
 export class TransactionsPage {
-     transactions: Transaction[] = [
-    {id:1,description:"Salary",amount:2000,category:"Income"},
-    {id:2,description:"Groceries",amount:150,category:"Expense"},
-    {id:3,description:"Transport",amount:50,category:"Expense"},
-    {id:4,description:"Rent",amount:600,category:"Expense"}
-  ];
+     transactions = signal<TransactionModel[]>([]);
+  private transactionService = inject(Transaction);
+  constructor()
+  {
+    this.transactionService.getTransactions().subscribe({
+      next:   data => {
+          this.transactions.set(data);
+          console.log(data);
+              },
+      error: (err) => {
+        console.error('Failed to load transactions:', err);
+      }
+  });
+  }
 }
