@@ -1,3 +1,4 @@
 <h2>Transactions</h2>
 <p>Manage your income and expenses here.</p>
+<app-transaction-form (transactionCreated) ="onTransactionCreated()" />
 <app-transaction-list [transactions] ="transactions()"/>

@@ -1,0 +1,20 @@
+<form [formGroup]="transactionForm" (ngSubmit)="onSubmit()">
+<label for="description">Description</label>
+<input id="description" type="text" formControlName="description"/>
+@if(transactionForm.controls.description.touched&&
+    transactionForm.controls.description.invalid){
+        <p>Description is required</p>
+    }
+<label for="amount">Amount</label>
+<input id="amount" type="number" formControlName="amount"/>
+@if(transactionForm.controls.amount.touched&&
+    transactionForm.controls.amount.invalid){
+        <p>Enter a valid amount greater than zero.</p>
+    }
+<label for="category">Category</label>
+<select id="category" formControlName="category">
+    <option value="Income">Income</option>
+    <option value="Expense">Expense</option>
+</select>
+<button type="submit">Add Transaction</button>
+</form>
