@@ -439,7 +439,7 @@ View the workflow results in the [GitHub Actions tab](https://github.com/YasminM
 - [x] Angular production build
 - [x] Angular routing
 - [x] ASP.NET Core API integration
-- [ ] Transaction forms and CRUD operations
+- [x] Transaction forms and CRUD operations
 - [ ] Financial dashboard
 - [ ] Frontend automated tests
 
