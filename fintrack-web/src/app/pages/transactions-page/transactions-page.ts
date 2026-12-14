@@ -16,10 +16,6 @@ export class TransactionsPage {
   {
     this.loadTransactions();
   }
-  onTransactionCreated()
-  {
-    this.loadTransactions();
-  }
   loadTransactions()
   {
   this.transactionService.getTransactions().subscribe({
@@ -31,5 +27,26 @@ export class TransactionsPage {
         console.error('Failed to load transactions:', err);
       }
   });
+  }
+  selectedTransaction = signal<TransactionModel | null>(null);
+  onEdit(transaction: TransactionModel)
+  {
+    this.selectedTransaction.set(transaction);
+  }
+  onDelete(id: number)
+  {
+    const confirmed = window.confirm("Are you sure you want to delete this transaction?");
+    if(!confirmed){
+      return;
+    }
+    this.transactionService.deleteTransaction(id).subscribe({
+        next: () => {this.loadTransactions();},
+        error: (err) =>{console.error('Failed to delete transaction', err);}
+    });
+  }
+  onTransactionSaved()
+  {
+    this.loadTransactions();
+    this.selectedTransaction.set(null);
   }
 }

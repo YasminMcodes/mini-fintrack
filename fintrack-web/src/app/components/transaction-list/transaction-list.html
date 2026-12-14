@@ -1,3 +1,5 @@
 @for (t of transactions(); track t.id) {
   <p>{{ t.description }}: {{ t.amount }}</p>
+  <button (click) ="editRequested.emit(t)">Edit</button>
+  <button (click)="deleteRequested.emit(t.id)">Delete</button>
 }

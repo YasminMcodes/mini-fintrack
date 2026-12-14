@@ -1,7 +1,8 @@
-import { Component, inject, output} from '@angular/core';
+import { Component, inject, output, input, effect} from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormGroup, Validators} from '@angular/forms';
 import type { CreateTransaction } from '../../models/create-transaction';
 import {Transaction} from '../../services/transaction';
+import type {Transaction as TransactionModel} from '../../models/transaction';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -32,19 +33,43 @@ export class TransactionForm {
           description : values.description,
           amount : values.amount,
           category : values.category
-        };
+        };    const selected = this.transactionToEdit();
+    if(selected){
+      this.transactionService.updateTransaction(selected.id, newTransaction).subscribe({
+        next: ()=> {this.transactionSaved.emit();
+                    console.log("Transaction updated");
+        },
+        error: err => {
+          console.error("Edting failed", err);
+        }
+      });
+    } else {
         this.transactionService.createTransaction(newTransaction).subscribe({
           next: data=> {
-            this.transactionCreated.emit();
+            this.transactionSaved.emit();
             console.log('created:' , data);
             this.transactionForm.reset();},
           error: err => {console.error("Creation Failed", err);}
       });
-      }
+      }}
     } else
     {
       this.transactionForm.markAllAsTouched();    }
   }
   private transactionService = inject(Transaction);
-  transactionCreated =output<void>();
+  transactionSaved =output<void>();
+  transactionToEdit = input<TransactionModel | null>(null);
+  private fillForm = effect(()=>{
+     const t = this.transactionToEdit();
+    if(t)
+    {
+      this.transactionForm.patchValue({
+        description: t.description,
+        amount : t.amount,
+        category : t.category,
+      });
+    } else {
+      this.transactionForm.reset();
+    }
+  });
 }

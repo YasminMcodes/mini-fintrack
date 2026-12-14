@@ -16,4 +16,12 @@ export class Transaction {
     {
         return this.http.post<TransactionModel>(this.apiUrl, transaction);
     }
+    public updateTransaction(id: number, transaction: CreateTransaction)
+    {
+        return this.http.put<void>(`${this.apiUrl}/${id}`,transaction);
+    }
+    public deleteTransaction(id: number)
+    {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
 }

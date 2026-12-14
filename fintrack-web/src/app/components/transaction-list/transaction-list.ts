@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import type { Transaction } from '../../models/transaction';
 @Component({
   imports: [],
@@ -8,4 +8,6 @@ import type { Transaction } from '../../models/transaction';
 })
 export class TransactionList {
     transactions = input.required<Transaction[]>();
+    editRequested = output<Transaction>();
+    deleteRequested = output<number>();
 }
