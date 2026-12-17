@@ -40,7 +40,13 @@ export class TransactionsPage {
       return;
     }
     this.transactionService.deleteTransaction(id).subscribe({
-        next: () => {this.loadTransactions();},
+        next: () => {
+          if(this.selectedTransaction()?.id === id)
+            {
+              this.selectedTransaction.set(null) 
+            } 
+            this.loadTransactions();
+        },
         error: (err) =>{console.error('Failed to delete transaction', err);}
     });
   }
