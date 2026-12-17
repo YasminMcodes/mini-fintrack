@@ -43,7 +43,7 @@ public class TransactionsController : ControllerBase
         {
         Description = dto.Description,
         Amount = dto.Amount,
-        Category = dto.Category
+        Type = dto.Category
         };
         _context.Transactions.Add(transaction);
         await _context.SaveChangesAsync();
@@ -65,7 +65,7 @@ public class TransactionsController : ControllerBase
         } 
         transaction.Description = dto.Description;
         transaction.Amount = dto.Amount;
-        transaction.Category = dto.Category;
+        transaction.Type = dto.Category;
         await _context.SaveChangesAsync();
         return NoContent();
     }
