@@ -1,0 +1,7 @@
+.list { list-style: none; padding: 0; display: grid; gap: 10px; }
+li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 18px;
+  background: #fff; border-radius: 14px; box-shadow: var(--shadow-card); }
+.name { flex: 1; min-width: 120px; overflow-wrap: anywhere; }
+.income { color: var(--color-success); }
+.expense { color: var(--color-danger); }
+.danger { background: var(--color-danger); }

@@ -1,5 +1,14 @@
-@for (t of transactions(); track t.id) {
-  <p>{{ t.description }}: {{ t.amount }}</p>
-  <button (click) ="editRequested.emit(t)">Edit</button>
-  <button (click)="deleteRequested.emit(t.id)">Delete</button>
-}
+<ul class="list">
+  @for (t of transactions(); track t.id) {
+    <li>
+      <span class="name">{{ t.description }}</span>
+      <strong [class.income]="t.type === 'Income'" [class.expense]="t.type === 'Expense'">
+        {{ t.type === 'Income' ? '+' : '−' }}{{ t.amount | currency:'EUR' }}
+      </strong>
+      <button type="button" (click)="editRequested.emit(t)">Edit</button>
+      <button type="button" class="danger" (click)="deleteRequested.emit(t.id)">Delete</button>
+    </li>
+  } @empty {
+    <li>No transactions yet. Add your first one above.</li>
+  }
+</ul>
