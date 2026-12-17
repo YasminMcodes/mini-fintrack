@@ -5,7 +5,7 @@ import type { CreateTransaction } from '../models/create-transaction';
 
 
 @Service()
-export class Transaction {
+export class TransactionService {
     private http = inject(HttpClient);
     private apiUrl = "http://localhost:5030/api/transactions";
     public getTransactions()

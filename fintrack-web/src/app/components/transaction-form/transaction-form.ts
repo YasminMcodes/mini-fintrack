@@ -1,7 +1,7 @@
 import { Component, inject, output, input, effect} from '@angular/core';
 import { FormControl, ReactiveFormsModule, FormGroup, Validators} from '@angular/forms';
 import type { CreateTransaction } from '../../models/create-transaction';
-import {Transaction} from '../../services/transaction';
+import {TransactionService} from '../../services/TransactionService';
 import type {Transaction as TransactionModel} from '../../models/transaction';
 
 @Component({
@@ -11,6 +11,7 @@ import type {Transaction as TransactionModel} from '../../models/transaction';
   templateUrl: './transaction-form.html',
 })
 export class TransactionForm {
+  private transactionService = inject(TransactionService);
   transactionForm = new FormGroup({
   description : new FormControl('',{
     nonNullable: true,
@@ -57,7 +58,7 @@ export class TransactionForm {
     {
       this.transactionForm.markAllAsTouched();    }
   }
-  private transactionService = inject(Transaction);
+  
   transactionSaved =output<void>();
   transactionToEdit = input<TransactionModel | null>(null);
   private fillForm = effect(()=>{

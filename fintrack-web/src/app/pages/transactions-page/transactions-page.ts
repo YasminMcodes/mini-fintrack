@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import type { Transaction as TransactionModel } from '../../models/transaction';
 import {TransactionList} from '../../components/transaction-list/transaction-list';
-import {Transaction} from '../../services/transaction';
+import {TransactionService} from '../../services/TransactionService';
 import {TransactionForm} from '../../components/transaction-form/transaction-form';
 import { CurrencyPipe } from '@angular/common';
 @Component({
@@ -12,7 +12,7 @@ import { CurrencyPipe } from '@angular/common';
 })
 export class TransactionsPage {
      transactions = signal<TransactionModel[]>([]);
-  private transactionService = inject(Transaction);
+  private transactionService = inject(TransactionService);
   constructor()
   {
     this.loadTransactions();
