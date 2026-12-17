@@ -19,7 +19,7 @@ public class TransactionsApiTests
             {
                 Description = "Coffee",
                 Amount = -5.50m,
-                Category = "Expense"
+                Type = "Expense"
             };
         // Act
         var response = await client.PostAsJsonAsync(
@@ -64,7 +64,7 @@ public class TransactionsApiTests
             {
             Description = "Coffee",
             Amount = 5.50m,
-            Category = "Expense"
+            Type = "Expense"
                 };
         // Act
         var postResponse = await client.PostAsJsonAsync(
@@ -85,7 +85,7 @@ public class TransactionsApiTests
                 Assert.Equal(created.Id, retrieved.Id);
                 Assert.Equal(transaction.Description,retrieved.Description);
                 Assert.Equal(transaction.Amount,retrieved.Amount);
-                Assert.Equal(transaction.Category,retrieved.Category);
+                Assert.Equal(transaction.Type,retrieved.Type);
             }
         finally
             {
@@ -113,7 +113,7 @@ public class TransactionsApiTests
             {
             Description = "Coffee",
             Amount = 0m,
-            Category = "Expense"
+            Type = "Expense"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -129,7 +129,7 @@ public class TransactionsApiTests
             {
             Description = "Coffee",
             Amount = 5.50m,
-            Category = "Shopping"
+            Type = "Shopping"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();

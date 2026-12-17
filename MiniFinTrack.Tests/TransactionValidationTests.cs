@@ -12,7 +12,7 @@ public class TransactionValidationTests
         {
             Description = "Coffee",
             Amount = -5.50m,
-            Category = "Expense"
+            Type = "Expense"
         };
 
         var context = new ValidationContext(transaction);
@@ -37,7 +37,7 @@ public class TransactionValidationTests
         {
             Description = "Salary",
             Amount = 2500m,
-            Category = "Income"
+            Type = "Income"
         };
          var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();
@@ -56,7 +56,7 @@ public class TransactionValidationTests
         {
             Description = "Coffee",
             Amount = 5.50m,
-            Category = "Shopping"
+            Type = "Shopping"
         };
         var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();
@@ -67,6 +67,6 @@ public class TransactionValidationTests
             validateAllProperties: true
         );
         Assert.False(isValid);
-        Assert.Contains(results,result => result.MemberNames.Contains("Category"));
+        Assert.Contains(results,result => result.MemberNames.Contains("Type"));
     }
 }
