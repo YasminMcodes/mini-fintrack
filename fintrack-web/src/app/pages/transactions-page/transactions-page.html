@@ -1,8 +1,34 @@
-<h2>Transactions</h2>
-<p>Manage your income and expenses here.</p>
-<app-transaction-form (transactionCreated) ="onTransactionSaved()" 
-                      [transactionToEdit]="selectedTransaction()"
-                      (transactionSaved)="onTransactionSaved()"/>
-<app-transaction-list [transactions] ="transactions()"
-    (editRequested)="onEdit($event)"
-    (deleteRequested)="onDelete($event)" />
+<header class="page-header">
+  <h1>Transactions</h1>
+  <p>Manage your income and expenses here.</p>
+</header>
+
+<section class="financial-summary" aria-labelledby="summary-title">
+  <h2 id="summary-title">Financial Summary</h2>
+
+  <div class="summary-grid">
+    <div class="summary-card balance-card" [class.negative]="balance() < 0">
+      <h3>Balance</h3>
+      <p class="amount">{{ balance() | currency:'EUR' }}</p>
+    </div>
+
+    <div class="summary-card income">
+      <span class="icon" aria-hidden="true">↑</span>
+      <h3>Total Income</h3>
+      <p class="amount">{{ totalIncome() | currency:'EUR' }}</p>
+    </div>
+
+    <div class="summary-card expense">
+      <span class="icon" aria-hidden="true">↓</span>
+      <h3>Total Expenses</h3>
+      <p class="amount">{{ totalExpenses() | currency:'EUR' }}</p>
+    </div>
+  </div>
+</section>
+
+<app-transaction-form [transactionToEdit]="selectedTransaction()"
+                      (transactionSaved)="onTransactionSaved()" />
+
+<app-transaction-list [transactions]="transactions()"
+                      (editRequested)="onEdit($event)"
+                      (deleteRequested)="onDelete($event)" />

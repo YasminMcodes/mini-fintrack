@@ -33,7 +33,8 @@ export class TransactionForm {
           description : values.description,
           amount : values.amount,
           category : values.category
-        };    const selected = this.transactionToEdit();
+        };  
+    const selected = this.transactionToEdit();
     if(selected){
       this.transactionService.updateTransaction(selected.id, newTransaction).subscribe({
         next: ()=> {this.transactionSaved.emit();
