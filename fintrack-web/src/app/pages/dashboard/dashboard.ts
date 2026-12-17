@@ -30,12 +30,12 @@ export class Dashboard {
     }
       totalIncome = computed(() => {
       return this.transactions()
-      .filter(t => t.category === 'Income')
+      .filter(t => t.type === 'Income')
       .reduce((total, t) => total + t.amount, 0);
       });
   totalExpenses = computed(()=> {
       return this.transactions()
-      .filter(t=>t.category === 'Expense')
+      .filter(t=>t.type === 'Expense')
       .reduce((total, t) => total + t.amount, 0); 
       });
   balance = computed(() => this.totalIncome() - this.totalExpenses());

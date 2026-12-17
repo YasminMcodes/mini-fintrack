@@ -20,7 +20,7 @@ export class TransactionForm {
   amount : new FormControl<number | null>(null,{
     validators: [Validators.required, Validators.min(0.01)]
   }),
-  category : new FormControl<'Expense' | 'Income'>('Expense',{
+  type : new FormControl<'Expense' | 'Income'>('Expense',{
     nonNullable: true,
   })
   });
@@ -33,7 +33,7 @@ export class TransactionForm {
         const newTransaction: CreateTransaction = {
           description : values.description,
           amount : values.amount,
-          category : values.category
+          Type : values.type
         };  
     const selected = this.transactionToEdit();
     if(selected){
@@ -68,7 +68,7 @@ export class TransactionForm {
       this.transactionForm.patchValue({
         description: t.description,
         amount : t.amount,
-        category : t.category,
+        type : t.type,
       });
     } else {
       this.transactionForm.reset();
