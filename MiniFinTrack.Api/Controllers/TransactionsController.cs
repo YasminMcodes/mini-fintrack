@@ -49,11 +49,18 @@ public class TransactionsController : ControllerBase
         };
         int page = Math.Max(query.Page,1);
         int pageSize = Math.Clamp(query.PageSize,1,20);
+        int totalCount = await transactions.CountAsync();
         List<Transaction> result = await transactions
                                                     .Skip((page-1)*pageSize)
                                                     .Take(pageSize)
                                                     .ToListAsync();
-        return Ok(result);
+        return Ok(new PagedResult<Transaction>
+        {
+            Items = result,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        });
     }
 
     [HttpGet("{id:int}")]
