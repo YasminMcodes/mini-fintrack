@@ -64,7 +64,8 @@ public class TransactionsApiTests
             {
             Description = "Coffee",
             Amount = 5.50m,
-            Type = "Expense"
+            Type = "Expense",
+            Category = "Food"
                 };
         // Act
         var postResponse = await client.PostAsJsonAsync(
@@ -113,7 +114,25 @@ public class TransactionsApiTests
             {
             Description = "Coffee",
             Amount = 0m,
-            Type = "Expense"
+            Type = "Expense",
+            Category = "Food"
+            };
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();
+         var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        transaction);
+        Assert.Equal(HttpStatusCode.BadRequest,postResponse.StatusCode);
+    }
+    [Fact]
+    public async Task PostTransaction_WithInvalidType_ReturnsBadRequest()
+    {
+         var transaction = new
+            {
+            Description = "Coffee",
+            Amount = 5.50m,
+            Type = "Food",
+            Category = "Food"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -129,7 +148,8 @@ public class TransactionsApiTests
             {
             Description = "Coffee",
             Amount = 5.50m,
-            Type = "Shopping"
+            Type = "Expense",
+            Category = "Food2"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -137,6 +157,25 @@ public class TransactionsApiTests
         "/api/transactions",
         transaction);
         Assert.Equal(HttpStatusCode.BadRequest,postResponse.StatusCode);
+    }
+        [Fact]
+    public async Task PostTransaction_WithSadaqahCategory_IsSavedAndReturned()
+    {
+         var transaction = new
+            {
+            Description = "Gaza",
+            Amount = 10m,
+            Type = "Expense",
+            Category = "Sadaqah"
+            };
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();
+         var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        transaction);
+        Assert.Equal(HttpStatusCode.Created,postResponse.StatusCode);
+        var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
+        Assert.NotNull(created);
     }
     [Fact]
     public async Task GetTransactions_WhenDatabaseUnavailable_ReturnsInternalServerError()

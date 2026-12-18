@@ -11,5 +11,8 @@ public decimal Amount { get; set; }
 [Required]
 [RegularExpression("^(Income|Expense)$")]
 public string Type { get; set; } = "";
+[Required]
+[RegularExpression("^(Salary|Sadaqah|Food|Rent|Transport|Shopping|Bills|Subscriptions|Other)$")]
+public string Category { get; set; } = "";
 
 }

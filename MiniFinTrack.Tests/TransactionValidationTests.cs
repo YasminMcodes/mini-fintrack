@@ -12,7 +12,8 @@ public class TransactionValidationTests
         {
             Description = "Coffee",
             Amount = -5.50m,
-            Type = "Expense"
+            Type = "Expense",
+            Category = "Food"
         };
 
         var context = new ValidationContext(transaction);
@@ -37,7 +38,8 @@ public class TransactionValidationTests
         {
             Description = "Salary",
             Amount = 2500m,
-            Type = "Income"
+            Type = "Income",
+            Category = "Salary"
         };
          var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();
@@ -50,13 +52,14 @@ public class TransactionValidationTests
         Assert.True(isValid);
     }
     [Fact]
-    public void CreateTransaction_WithInvalidCategory_ShouldBeInvalid()
+    public void CreateTransaction_WithInvalidType_ShouldBeInvalid()
     {
         var transaction = new CreateTransactionDto
         {
             Description = "Coffee",
             Amount = 5.50m,
-            Type = "Shopping"
+            Type = "Food",
+            Category = "Food"
         };
         var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();
@@ -68,5 +71,26 @@ public class TransactionValidationTests
         );
         Assert.False(isValid);
         Assert.Contains(results,result => result.MemberNames.Contains("Type"));
+    }
+    [Fact]
+    public void CreateTransaction_WithInvalidCategory_ShouldBeInvalid()
+    {
+        var transaction = new CreateTransactionDto
+        {
+            Description = "Coffee",
+            Amount = 5.50m,
+            Type = "Food",
+            Category = "Food2"
+        };
+        var context = new ValidationContext(transaction);
+        var results = new List<ValidationResult>();
+        bool isValid = Validator.TryValidateObject(
+            transaction,
+            context,
+            results,
+            validateAllProperties: true
+        );
+        Assert.False(isValid);
+        Assert.Contains(results,result => result.MemberNames.Contains("Category"));
     }
 }
