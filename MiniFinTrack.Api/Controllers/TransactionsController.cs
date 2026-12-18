@@ -35,7 +35,18 @@ public class TransactionsController : ControllerBase
         {
             transactions = transactions.Where(t =>   EF.Functions.ILike(t.Description, $"%{query.Search}%"));
         }
-        
+        bool desc = string.Equals(query.SortDir, "desc", StringComparison.OrdinalIgnoreCase);
+
+       transactions = query.SortBy?.ToLower() switch
+        {
+            "amount" => desc
+                ? transactions.OrderByDescending(t => t.Amount).ThenBy(t => t.Id)
+                : transactions.OrderBy(t => t.Amount).ThenBy(t => t.Id),
+            "description" => desc
+                ? transactions.OrderByDescending(t => t.Description).ThenBy(t => t.Id)
+                : transactions.OrderBy(t => t.Description).ThenBy(t => t.Id),
+            _ => transactions.OrderByDescending(t => t.Id)
+        };
         List<Transaction> result = await transactions.ToListAsync();
         return Ok(result);
     }
