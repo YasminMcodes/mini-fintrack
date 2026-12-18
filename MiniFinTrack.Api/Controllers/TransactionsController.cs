@@ -47,7 +47,12 @@ public class TransactionsController : ControllerBase
                 : transactions.OrderBy(t => t.Description).ThenBy(t => t.Id),
             _ => transactions.OrderByDescending(t => t.Id)
         };
-        List<Transaction> result = await transactions.ToListAsync();
+        int page = Math.Max(query.Page,1);
+        int pageSize = Math.Clamp(query.PageSize,1,20);
+        List<Transaction> result = await transactions
+                                                    .Skip((page-1)*pageSize)
+                                                    .Take(pageSize)
+                                                    .ToListAsync();
         return Ok(result);
     }
 
