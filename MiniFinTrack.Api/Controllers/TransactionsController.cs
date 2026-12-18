@@ -19,10 +19,25 @@ public class TransactionsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllTransactions()
+    public async Task<IActionResult> GetAllTransactions([FromQuery] TransactionQueryParameters query)
     {
-        List<Transaction> transactions = await _context.Transactions.ToListAsync();
-        return Ok(transactions);
+        IQueryable<Transaction> transactions = _context.Transactions.AsNoTracking();
+
+        if(!string.IsNullOrWhiteSpace(query.Type))
+        {
+            transactions = transactions.Where(t => t.Type == query.Type);
+        }
+        if (!string.IsNullOrWhiteSpace(query.Category))
+        {
+            transactions = transactions.Where(t => t.Category == query.Category);
+        }
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            transactions = transactions.Where(t =>   EF.Functions.ILike(t.Description, $"%{query.Search}%"));
+        }
+        
+        List<Transaction> result = await transactions.ToListAsync();
+        return Ok(result);
     }
 
     [HttpGet("{id:int}")]
