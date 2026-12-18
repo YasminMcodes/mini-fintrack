@@ -3,6 +3,7 @@ import { FormControl, ReactiveFormsModule, FormGroup, Validators} from '@angular
 import type { CreateTransaction } from '../../models/create-transaction';
 import {TransactionService} from '../../services/TransactionService';
 import type {Transaction as TransactionModel} from '../../models/transaction';
+import { CATEGORIES } from '../../models/category';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -12,6 +13,7 @@ import type {Transaction as TransactionModel} from '../../models/transaction';
 })
 export class TransactionForm {
   private transactionService = inject(TransactionService);
+  categories = CATEGORIES;
   transactionForm = new FormGroup({
   description : new FormControl('',{
     nonNullable: true,
@@ -22,7 +24,8 @@ export class TransactionForm {
   }),
   type : new FormControl<'Expense' | 'Income'>('Expense',{
     nonNullable: true,
-  })
+  }),
+  category : new FormControl('Other', { nonNullable: true })
   });
   onSubmit()
   {
@@ -33,7 +36,8 @@ export class TransactionForm {
         const newTransaction: CreateTransaction = {
           description : values.description,
           amount : values.amount,
-          Type : values.type
+          type : values.type,
+          category : values.category
         };  
     const selected = this.transactionToEdit();
     if(selected){
@@ -69,6 +73,7 @@ export class TransactionForm {
         description: t.description,
         amount : t.amount,
         type : t.type,
+        category : t.category
       });
     } else {
       this.transactionForm.reset();

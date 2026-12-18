@@ -5,6 +5,10 @@
       <strong [class.income]="t.type === 'Income'" [class.expense]="t.type === 'Expense'">
         {{ t.type === 'Income' ? '+' : '−' }}{{ t.amount | currency:'EUR' }}
       </strong>
+      <span class="name">
+        {{ t.description }}
+        <small class="category">{{ t.category }}</small>
+      </span>
       <button type="button" (click)="editRequested.emit(t)">Edit</button>
       <button type="button" class="danger" (click)="deleteRequested.emit(t.id)">Delete</button>
     </li>

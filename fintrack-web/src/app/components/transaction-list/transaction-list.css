@@ -5,3 +5,5 @@ li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14
 .income { color: var(--color-success); }
 .expense { color: var(--color-danger); }
 .danger { background: var(--color-danger); }
+.name { display: grid; }
+.category { color: var(--color-muted); font-size: 12px; }

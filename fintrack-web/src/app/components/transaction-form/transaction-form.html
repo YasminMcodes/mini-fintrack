@@ -11,10 +11,17 @@
     transactionForm.controls.amount.invalid){
         <p>Enter a valid amount greater than zero.</p>
     }
-<label for="Type">Type</label>
-<select id="Type" formControlName="Type">
+<label for="type">Type</label>
+<select id="type" formControlName="type">
     <option value="Income">Income</option>
     <option value="Expense">Expense</option>
+</select>
+
+<label for="category">Category</label>
+<select id="category" formControlName="category">
+    @for (c of categories; track c) {
+        <option [value]="c">{{ c }}</option>
+    }
 </select>
 <button type="submit">Save Transaction</button>
 </form>
