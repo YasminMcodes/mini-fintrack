@@ -122,5 +122,21 @@ public class TransactionsController : ControllerBase
          await _context.SaveChangesAsync();
           return NoContent();
     }
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary()
+    {
+        decimal income =await _context.Transactions
+                        .Where(t => t.Type == "Income")
+                        .SumAsync(t => t.Amount);
+        decimal expenses = await _context.Transactions
+                        .Where(t => t.Type == "Expense") 
+                        .SumAsync(t => t.Amount);
+
+        return Ok(new TransactionSummaryDto
+        {
+            TotalIncome = income,
+            TotalExpenses = expenses
+        });
+    }
     
 }
