@@ -19,7 +19,8 @@ public class TransactionsApiTests
             {
                 Description = "Coffee",
                 Amount = -5.50m,
-                Type = "Expense"
+                Type = "Expense",
+                Category = "Food" 
             };
         // Act
         var response = await client.PostAsJsonAsync(
@@ -158,7 +159,7 @@ public class TransactionsApiTests
         transaction);
         Assert.Equal(HttpStatusCode.BadRequest,postResponse.StatusCode);
     }
-        [Fact]
+    [Fact]
     public async Task PostTransaction_WithSadaqahCategory_IsSavedAndReturned()
     {
          var transaction = new
@@ -173,9 +174,23 @@ public class TransactionsApiTests
          var postResponse = await client.PostAsJsonAsync(
         "/api/transactions",
         transaction);
-        Assert.Equal(HttpStatusCode.Created,postResponse.StatusCode);
         var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
-        Assert.NotNull(created);
+        try
+        {
+            Assert.Equal(HttpStatusCode.Created,postResponse.StatusCode); 
+            Assert.NotNull(created);
+            Assert.Equal("Sadaqah", created.Category);
+        }
+     
+       finally
+       {   if(created != null)
+            {
+                            var deleteResponse = await client.DeleteAsync($"/api/transactions/{created.Id}");
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+            var afterDeleteResponse = await client.GetAsync($"/api/transactions/{created.Id}");
+            Assert.Equal(HttpStatusCode.NotFound, afterDeleteResponse.StatusCode);
+            }
+        }
     }
     [Fact]
     public async Task GetTransactions_WhenDatabaseUnavailable_ReturnsInternalServerError()
