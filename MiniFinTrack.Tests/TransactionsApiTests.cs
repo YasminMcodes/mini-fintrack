@@ -6,6 +6,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MiniFinTrack.Api.Data;
 using MiniFinTrack.Api.Models;
+using MiniFinTrack.Api.Dtos;
+using Microsoft.AspNetCore.Mvc.Diagnostics;
 
 public class TransactionsApiTests
 {
@@ -185,7 +187,7 @@ public class TransactionsApiTests
        finally
        {   if(created != null)
             {
-                            var deleteResponse = await client.DeleteAsync($"/api/transactions/{created.Id}");
+             var deleteResponse = await client.DeleteAsync($"/api/transactions/{created.Id}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
             var afterDeleteResponse = await client.GetAsync($"/api/transactions/{created.Id}");
             Assert.Equal(HttpStatusCode.NotFound, afterDeleteResponse.StatusCode);
@@ -205,6 +207,52 @@ public class TransactionsApiTests
         string body = await getResponse.Content.ReadAsStringAsync();
         Assert.DoesNotContain("Username=test_failure_user", body);
         Assert.DoesNotContain("NpgsqlException",body);
+    }
+    [Fact]
+    public async Task GetTransactions_WithPageSize_ReturnsPagedResult()
+    {
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();   
+        string marker = $"paging-{Guid.NewGuid()}";
+        List<int> createdIds = new List<int>();
+        try
+        {
+        for(int i = 1; i<=3; i++)
+        {
+             var transaction = new
+            {
+            Description = marker,
+            Amount = 10m,
+            Type = "Expense",
+            Category = "Food"
+            };
+        var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        transaction);
+        var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
+            Assert.NotNull(created);
+            createdIds.Add(created.Id);
+        }
+        var getResponse = await client.GetAsync($"/api/transactions?search={marker}&pageSize=2");
+        var result = await getResponse.Content.ReadFromJsonAsync<PagedResult<Transaction>>();
+        Assert.Equal(HttpStatusCode.OK,getResponse.StatusCode);
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Items.Count);
+        Assert.Equal(1, result.Page);
+        Assert.Equal(2, result.PageSize);
+        Assert.Equal(3, result.TotalCount);
+        Assert.Equal(2, result.TotalPages);
 
+        }
+        finally
+        {
+            foreach(int id in createdIds)
+            {
+             var deleteResponse = await client.DeleteAsync($"/api/transactions/{id}");
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+            var afterDeleteResponse = await client.GetAsync($"/api/transactions/{id}");
+            Assert.Equal(HttpStatusCode.NotFound, afterDeleteResponse.StatusCode);
+            }
+        }
     }
 }
