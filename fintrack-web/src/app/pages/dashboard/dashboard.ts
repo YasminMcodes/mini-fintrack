@@ -1,8 +1,7 @@
 import { Component, inject, signal, computed} from '@angular/core';
-import { Transaction } from '../../models/transaction';
 import { TransactionService } from '../../services/TransactionService';
 import { CurrencyPipe } from '@angular/common';
-
+import type {TransactionSummary} from '../../models/transaction-summary';
 @Component({
   imports: [CurrencyPipe],
   selector: 'app-dashboard',
@@ -11,32 +10,23 @@ import { CurrencyPipe } from '@angular/common';
 })
 export class Dashboard {
     private transactionService = inject(TransactionService);
-    transactions = signal<Transaction[]>([]);
+    summary = signal<TransactionSummary>({totalIncome: 0, totalExpenses: 0, balance: 0});
     constructor()
     {
-      this.loadTransactions();
+      this.loadSummary();
     }
-    loadTransactions()
+    loadSummary()
     {
-        this.transactionService.getTransactions().subscribe({
+        this.transactionService.getSummary().subscribe({
         next:   data => {
-            this.transactions.set(data);
+            this.summary.set(data);
             console.log('Dashboard loaded',data);
+            return this.summary();
                 },
         error: (err) => {
           console.error('Failed to load transactions:', err);
         }
         });
     }
-      totalIncome = computed(() => {
-      return this.transactions()
-      .filter(t => t.type === 'Income')
-      .reduce((total, t) => total + t.amount, 0);
-      });
-  totalExpenses = computed(()=> {
-      return this.transactions()
-      .filter(t=>t.type === 'Expense')
-      .reduce((total, t) => total + t.amount, 0); 
-      });
-  balance = computed(() => this.totalIncome() - this.totalExpenses());
+      
 }

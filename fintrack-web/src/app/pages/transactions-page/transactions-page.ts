@@ -21,7 +21,7 @@ export class TransactionsPage {
   {
   this.transactionService.getTransactions().subscribe({
       next:   data => {
-          this.transactions.set(data);
+          this.transactions.set(data.items);
               },
       error: (err) => {
         console.error('Failed to load transactions:', err);

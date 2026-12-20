@@ -5,21 +5,21 @@
   <h2 id="summary-title">Financial Summary</h2>
 
   <div class="summary-grid">
-    <div class="summary-card balance-card" [class.negative]="balance() < 0">
+    <div class="summary-card balance-card" [class.negative]="summary().balance < 0">
       <h3>Balance</h3>
-      <p class="amount">{{ balance() | currency:'EUR' }}</p>
+      <p class="amount">{{ summary().balance | currency:'EUR' }}</p>
     </div>
 
     <div class="summary-card income">
       <span class="icon" aria-hidden="true">↑</span>
       <h3>Total Income</h3>
-      <p class="amount">{{ totalIncome() | currency:'EUR' }}</p>
+      <p class="amount">{{ summary().totalIncome | currency:'EUR' }}</p>
     </div>
 
     <div class="summary-card expense">
       <span class="icon" aria-hidden="true">↓</span>
       <h3>Total Expenses</h3>
-      <p class="amount">{{ totalExpenses() | currency:'EUR' }}</p>
+      <p class="amount">{{ summary().totalExpenses | currency:'EUR' }}</p>
     </div>
   </div>
 </section>

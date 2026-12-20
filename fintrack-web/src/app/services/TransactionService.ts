@@ -2,6 +2,8 @@ import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type {Transaction as TransactionModel} from '../models/transaction';
 import type { CreateTransaction } from '../models/create-transaction';
+import type {PagedResult} from '../models/paged-result';
+import type { TransactionSummary } from '../models/transaction-summary';
 
 
 @Service()
@@ -10,7 +12,11 @@ export class TransactionService {
     private apiUrl = "http://localhost:5030/api/transactions";
     public getTransactions()
     {
-        return this.http.get<TransactionModel[]>(this.apiUrl);
+        return this.http.get<PagedResult<TransactionModel>>(this.apiUrl);
+    }
+    public getSummary()
+    {
+        return this.http.get<TransactionSummary>(`${this.apiUrl}/summary`);
     }
     public createTransaction(transaction: CreateTransaction)
     {
