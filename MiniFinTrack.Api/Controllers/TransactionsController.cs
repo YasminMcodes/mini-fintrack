@@ -45,7 +45,10 @@ public class TransactionsController : ControllerBase
             "description" => desc
                 ? transactions.OrderByDescending(t => t.Description).ThenBy(t => t.Id)
                 : transactions.OrderBy(t => t.Description).ThenBy(t => t.Id),
-            _ => transactions.OrderByDescending(t => t.Id)
+            "date" => desc
+                ? transactions.OrderByDescending(t => t.Date).ThenBy(t => t.Id)
+                : transactions.OrderBy(t => t.Date).ThenBy(t=>t.Id),
+                _ => transactions.OrderByDescending(t=> t.Date).ThenBy(t => t.Id),
         };
         int page = Math.Max(query.Page,1);
         int pageSize = Math.Clamp(query.PageSize,1,20);

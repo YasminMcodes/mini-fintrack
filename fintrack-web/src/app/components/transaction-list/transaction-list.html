@@ -1,13 +1,12 @@
 <ul class="list">
   @for (t of transactions(); track t.id) {
     <li>
-      <span class="name">{{ t.description }}</span>
       <strong [class.income]="t.type === 'Income'" [class.expense]="t.type === 'Expense'">
         {{ t.type === 'Income' ? '+' : '−' }}{{ t.amount | currency:'EUR' }}
       </strong>
       <span class="name">
         {{ t.description }}
-        <small class="category">{{ t.category }}</small>
+        <small class="category">{{ t.category }} · {{t.date | date:'dd/MM/yyyy' }}</small>
       </span>
       <button type="button" (click)="editRequested.emit(t)">Edit</button>
       <button type="button" class="danger" (click)="deleteRequested.emit(t.id)">Delete</button>

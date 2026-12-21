@@ -263,4 +263,62 @@ public class TransactionsApiTests
             }
         }
     }
+    [Fact]
+    public async Task GetTransactions_ByDefault_ReturnsNewestDateFirst()
+    {
+        using var factory = new FinTrackWebApplicationFactory();
+        using var client = factory.CreateClient();   
+        string marker = $"date-order-{Guid.NewGuid()}";
+        List<int> createdIds = new List<int>();
+        try
+        {
+          var newerTransaction = new
+            {
+            Description = marker,
+            Amount = 10m,
+            Type = "Expense",
+            Category = "Food",
+            Date = "2026-12-20"
+            };
+             var olderTransaction = new
+            {
+            Description = marker,
+            Amount = 110m,
+            Type = "Expense",
+            Category = "Food",
+            Date = "2026-11-01"
+            };
+        var postResponse = await client.PostAsJsonAsync(
+        "/api/transactions",
+        newerTransaction);
+        Assert.Equal(HttpStatusCode.Created,postResponse.StatusCode);
+        var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
+            Assert.NotNull(created);
+            createdIds.Add(created.Id);
+        var postResponse2 = await client.PostAsJsonAsync(
+        "/api/transactions",
+        olderTransaction); 
+        Assert.Equal(HttpStatusCode.Created,postResponse2.StatusCode);
+        var created2 = await postResponse2.Content.ReadFromJsonAsync<Transaction>();
+            Assert.NotNull(created2);
+            createdIds.Add(created2.Id);
+        var getResponse = await client.GetAsync($"/api/transactions?search={marker}&pageSize=2");
+        Assert.Equal(HttpStatusCode.OK,getResponse.StatusCode);
+        var result = await getResponse.Content.ReadFromJsonAsync<PagedResult<Transaction>>();
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Items.Count);
+        Assert.Equal(new DateOnly(2026, 12, 20),result.Items[0].Date);
+        Assert.Equal(new DateOnly(2026,11,01),result.Items[1].Date);
+        }
+        finally
+        {
+            foreach(int id in createdIds)
+            {
+             var deleteResponse = await client.DeleteAsync($"/api/transactions/{id}");
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+            var afterDeleteResponse = await client.GetAsync($"/api/transactions/{id}");
+            Assert.Equal(HttpStatusCode.NotFound, afterDeleteResponse.StatusCode);
+            }
+        }
+    }
 }
