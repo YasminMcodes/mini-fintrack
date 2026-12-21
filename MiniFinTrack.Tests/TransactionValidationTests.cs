@@ -13,7 +13,8 @@ public class TransactionValidationTests
             Description = "Coffee",
             Amount = -5.50m,
             Type = "Expense",
-            Category = "Food"
+            Category = "Food",
+            Date = new DateOnly(2026, 12, 21)
         };
 
         var context = new ValidationContext(transaction);
@@ -39,7 +40,8 @@ public class TransactionValidationTests
             Description = "Salary",
             Amount = 2500m,
             Type = "Income",
-            Category = "Salary"
+            Category = "Salary",
+            Date = new DateOnly(2026, 12, 21)
         };
          var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();
@@ -59,7 +61,8 @@ public class TransactionValidationTests
             Description = "Coffee",
             Amount = 5.50m,
             Type = "Food",
-            Category = "Food"
+            Category = "Food",
+            Date = new DateOnly(2026, 12, 21)
         };
         var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();
@@ -80,7 +83,8 @@ public class TransactionValidationTests
             Description = "Coffee",
             Amount = 5.50m,
             Type = "Food",
-            Category = "Food2"
+            Category = "Food2",
+            Date = new DateOnly(2026, 12, 21)
         };
         var context = new ValidationContext(transaction);
         var results = new List<ValidationResult>();

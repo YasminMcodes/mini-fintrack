@@ -22,7 +22,8 @@ public class TransactionsApiTests
                 Description = "Coffee",
                 Amount = -5.50m,
                 Type = "Expense",
-                Category = "Food" 
+                Category = "Food",
+                Date = "2026-12-21"
             };
         // Act
         var response = await client.PostAsJsonAsync(
@@ -68,7 +69,8 @@ public class TransactionsApiTests
             Description = "Coffee",
             Amount = 5.50m,
             Type = "Expense",
-            Category = "Food"
+            Category = "Food",
+            Date = "2026-12-21"
                 };
         // Act
         var postResponse = await client.PostAsJsonAsync(
@@ -118,7 +120,8 @@ public class TransactionsApiTests
             Description = "Coffee",
             Amount = 0m,
             Type = "Expense",
-            Category = "Food"
+            Category = "Food",
+            Date = "2026-12-21"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -135,7 +138,8 @@ public class TransactionsApiTests
             Description = "Coffee",
             Amount = 5.50m,
             Type = "Food",
-            Category = "Food"
+            Category = "Food",
+            Date = "2026-12-21"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -152,7 +156,8 @@ public class TransactionsApiTests
             Description = "Coffee",
             Amount = 5.50m,
             Type = "Expense",
-            Category = "Food2"
+            Category = "Food2",
+            Date = "2026-12-21"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -169,7 +174,8 @@ public class TransactionsApiTests
             Description = "Gaza",
             Amount = 10m,
             Type = "Expense",
-            Category = "Sadaqah"
+            Category = "Sadaqah",
+            Date = "2026-12-21"
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -185,7 +191,7 @@ public class TransactionsApiTests
         }
      
        finally
-       {   if(created != null)
+       {   if(created != null && postResponse.IsSuccessStatusCode)
             {
              var deleteResponse = await client.DeleteAsync($"/api/transactions/{created.Id}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
@@ -224,11 +230,13 @@ public class TransactionsApiTests
             Description = marker,
             Amount = 10m,
             Type = "Expense",
-            Category = "Food"
+            Category = "Food",
+            Date = "2026-12-21"
             };
         var postResponse = await client.PostAsJsonAsync(
         "/api/transactions",
         transaction);
+        Assert.Equal(HttpStatusCode.Created,postResponse.StatusCode);
         var created = await postResponse.Content.ReadFromJsonAsync<Transaction>();
             Assert.NotNull(created);
             createdIds.Add(created.Id);

@@ -6,4 +6,5 @@ public class Transaction
     public decimal Amount { get; set; }
     public string Type { get; set; } = "";
     public string Category { get; set; } = "Other";
+    public DateOnly Date {get; set;}
 }
