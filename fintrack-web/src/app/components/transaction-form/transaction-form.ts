@@ -5,12 +5,15 @@ import {TransactionService} from '../../services/TransactionService';
 import type {Transaction as TransactionModel} from '../../models/transaction';
 import { CATEGORIES } from '../../models/category';
 
+
+const today = new Date().toLocaleDateString('en-CA');
 @Component({
   imports: [ReactiveFormsModule],
   selector: 'app-transaction-form',
   styleUrl: './transaction-form.css',
   templateUrl: './transaction-form.html',
 })
+
 export class TransactionForm {
   private transactionService = inject(TransactionService);
   categories = CATEGORIES;
@@ -25,7 +28,11 @@ export class TransactionForm {
   type : new FormControl<'Expense' | 'Income'>('Expense',{
     nonNullable: true,
   }),
-  category : new FormControl('Other', { nonNullable: true })
+  category : new FormControl('Other', { nonNullable: true }),
+  date : new FormControl(today,{
+    nonNullable:true,
+    validators: [Validators.required]
+  })
   });
   onSubmit()
   {
@@ -37,7 +44,8 @@ export class TransactionForm {
           description : values.description,
           amount : values.amount,
           type : values.type,
-          category : values.category
+          category : values.category,
+          date : values.date
         };  
     const selected = this.transactionToEdit();
     if(selected){
@@ -73,7 +81,8 @@ export class TransactionForm {
         description: t.description,
         amount : t.amount,
         type : t.type,
-        category : t.category
+        category : t.category,
+        date : t.date
       });
     } else {
       this.transactionForm.reset();

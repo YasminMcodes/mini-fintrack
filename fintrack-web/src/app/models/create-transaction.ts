@@ -3,4 +3,5 @@ export interface CreateTransaction {
   amount: number;
   type : 'Income' | 'Expense';
   category: string;
+  date: string;
 }

@@ -4,4 +4,5 @@ export interface Transaction {
   amount: number;
   type: 'Income' | 'Expense';
   category: string;
+  date: string;
 }
