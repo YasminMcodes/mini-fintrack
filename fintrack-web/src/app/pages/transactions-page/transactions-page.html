@@ -18,6 +18,17 @@
         <option [value]="c">{{ c }}</option>
     }
 </select>
+<select #sortBySelect (change)="onSortByChange(sortBySelect.value)" aria-label="Sort By">
+    <option value="">Sort: default(newest date first)</option>
+    <option value="date">Date</option>
+    <option value="amount">Amount</option>
+    <option value="description">Description</option>
+</select>
+<select #sortDirSelect (change)="onSortDirChange(sortDirSelect.value)" aria-label="Sort direction"
+            [disabled] = "!query().sortBy">
+    <option value="asc">Ascending</option>
+    <option value="desc">Descending</option>
+</select>
 
 <app-transaction-list [transactions]="transactions()"
                       (editRequested)="onEdit($event)"

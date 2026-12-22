@@ -48,6 +48,12 @@ export class TransactionsPage {
   onCategoryChange(value:string){
     this.updateQuery({category: value});
   }
+  onSortByChange(value:string){
+    this.updateQuery({sortBy: value});
+  }
+   onSortDirChange(value:string){
+    this.updateQuery({sortDir: value});
+  }
   selectedTransaction = signal<TransactionModel | null>(null);
   onEdit(transaction: TransactionModel)
   {
