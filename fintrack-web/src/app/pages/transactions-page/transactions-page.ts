@@ -4,6 +4,7 @@ import {TransactionList} from '../../components/transaction-list/transaction-lis
 import {TransactionService} from '../../services/TransactionService';
 import {TransactionForm} from '../../components/transaction-form/transaction-form';
 import { CurrencyPipe } from '@angular/common';
+import type {TransactionQuery} from '../../models/transaction-query';
 @Component({
   imports: [TransactionList,TransactionForm],
   selector: 'app-transactions-page',
@@ -11,15 +12,21 @@ import { CurrencyPipe } from '@angular/common';
   templateUrl: './transactions-page.html',
 })
 export class TransactionsPage {
-     transactions = signal<TransactionModel[]>([]);
+  transactions = signal<TransactionModel[]>([]);
+  query = signal<TransactionQuery>({});
   private transactionService = inject(TransactionService);
   constructor()
   {
     this.loadTransactions();
   }
+  updateQuery(changes: TransactionQuery)
+  {
+    this.query.set({...this.query(), page:1, ...changes});
+    this.loadTransactions();
+  }
   loadTransactions()
   {
-  this.transactionService.getTransactions().subscribe({
+  this.transactionService.getTransactions(this.query()).subscribe({
       next:   data => {
           this.transactions.set(data.items);
               },
