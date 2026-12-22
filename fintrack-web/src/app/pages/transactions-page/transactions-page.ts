@@ -14,6 +14,7 @@ import type {TransactionQuery} from '../../models/transaction-query';
 export class TransactionsPage {
   transactions = signal<TransactionModel[]>([]);
   query = signal<TransactionQuery>({});
+  private searchTimer?: ReturnType<typeof setTimeout>;
   private transactionService = inject(TransactionService);
   constructor()
   {
@@ -34,6 +35,10 @@ export class TransactionsPage {
         console.error('Failed to load transactions:', err);
       }
   });
+  }
+  onSearch(text: string){
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(()=> this.updateQuery({search: text}), 300);
   }
   selectedTransaction = signal<TransactionModel | null>(null);
   onEdit(transaction: TransactionModel)

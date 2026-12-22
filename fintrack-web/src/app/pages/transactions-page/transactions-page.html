@@ -6,6 +6,7 @@
 
 <app-transaction-form [transactionToEdit]="selectedTransaction()"
                       (transactionSaved)="onTransactionSaved()" />
+<input #searchBox type="text" (input)="onSearch(searchBox.value)"  placeholder="Search transactions... " aria-label="Search transactions" />
 
 <app-transaction-list [transactions]="transactions()"
                       (editRequested)="onEdit($event)"
