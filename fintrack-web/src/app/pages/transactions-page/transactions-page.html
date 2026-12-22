@@ -6,7 +6,64 @@
 
 <app-transaction-form [transactionToEdit]="selectedTransaction()"
                       (transactionSaved)="onTransactionSaved()" />
+<div class="filters">
+<div class="filter">
+<label for="search">Search</label>
+<input #searchBox type="text" id="search" (input)="onSearch(searchBox.value)"  placeholder="Search transactions... " />
+</div>
 
+<div class="filter">
+<label for="type">Type</label>
+<select #typeSelect id="type" (change)="onTypeChange(typeSelect.value)" >
+    <option value="">All types</option>
+    <option value="Income">Income</option>
+    <option value="Expense">Expense</option>
+</select>
+</div>
+
+<div class="filter">
+<label for="category">Category</label>
+<select #categorySelect id="category" (change)="onCategoryChange(categorySelect.value)">
+    <option value="">All categories</option>
+      @for (c of categories; track c) {
+        <option [value]="c">{{ c }}</option>
+    }
+</select>
+</div>
+
+<div class="filter">
+ <label for="sortBy">Sort by</label>
+<select #sortBySelect id="sortBy" (change)="onSortByChange(sortBySelect.value)" >
+    <option value="">Sort: default(newest date first)</option>
+    <option value="date">Date</option>
+    <option value="amount">Amount</option>
+    <option value="description">Description</option>
+</select>
+</div>
+
+<div class="filter">
+<label for="sortDir">Direction</label>
+<select #sortDirSelect id="sortDir" (change)="onSortDirChange(sortDirSelect.value)" 
+            [disabled] = "!query().sortBy">
+    <option value="asc">Ascending</option>
+    <option value="desc">Descending</option>
+</select>
+</div>
+</div>
 <app-transaction-list [transactions]="transactions()"
                       (editRequested)="onEdit($event)"
                       (deleteRequested)="onDelete($event)" />
+
+@if(totalPages() > 1){
+    <div class="pager">
+        <button type="button" (click)="goToPage(currentPage() - 1)" [disabled]="currentPage() <=1">
+            Previous
+        </button>
+        <span>
+            Page {{currentPage()}} of {{totalPages()}}
+        </span>
+        <button type="button" (click)="goToPage(currentPage() + 1)" [disabled]="currentPage() >= totalPages()"> 
+             Next
+         </button>
+    </div>
+}

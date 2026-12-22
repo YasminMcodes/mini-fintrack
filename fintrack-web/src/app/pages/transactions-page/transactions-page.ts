@@ -3,7 +3,8 @@ import type { Transaction as TransactionModel } from '../../models/transaction';
 import {TransactionList} from '../../components/transaction-list/transaction-list';
 import {TransactionService} from '../../services/TransactionService';
 import {TransactionForm} from '../../components/transaction-form/transaction-form';
-import { CurrencyPipe } from '@angular/common';
+import type {TransactionQuery} from '../../models/transaction-query';
+import { CATEGORIES } from '../../models/category';
 @Component({
   imports: [TransactionList,TransactionForm],
   selector: 'app-transactions-page',
@@ -11,22 +12,54 @@ import { CurrencyPipe } from '@angular/common';
   templateUrl: './transactions-page.html',
 })
 export class TransactionsPage {
-     transactions = signal<TransactionModel[]>([]);
+  transactions = signal<TransactionModel[]>([]);
+  query = signal<TransactionQuery>({});
+  currentPage = signal<number>(1);
+  totalPages = signal<number>(1);
+
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  categories = CATEGORIES;
   private transactionService = inject(TransactionService);
   constructor()
   {
     this.loadTransactions();
   }
+  updateQuery(changes: TransactionQuery)
+  {
+    this.query.set({...this.query(), page:1, ...changes});
+    this.loadTransactions();
+  }
   loadTransactions()
   {
-  this.transactionService.getTransactions().subscribe({
+  this.transactionService.getTransactions(this.query()).subscribe({
       next:   data => {
           this.transactions.set(data.items);
+          this.currentPage.set(data.page);
+          this.totalPages.set(data.totalPages);
               },
       error: (err) => {
         console.error('Failed to load transactions:', err);
       }
   });
+  }
+  onSearch(text: string){
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(()=> this.updateQuery({search: text}), 300);
+  }
+  onTypeChange(value:string){
+    this.updateQuery({type: value});
+  }
+  onCategoryChange(value:string){
+    this.updateQuery({category: value});
+  }
+  onSortByChange(value:string){
+    this.updateQuery({sortBy: value});
+  }
+   onSortDirChange(value:string){
+    this.updateQuery({sortDir: value});
+  }
+  goToPage(page: number){
+    this.updateQuery({page})
   }
   selectedTransaction = signal<TransactionModel | null>(null);
   onEdit(transaction: TransactionModel)

@@ -19,3 +19,22 @@
 }
 
 .page-header p { margin: 0; color: var(--color-muted); }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 180px;
+}
+
+.filter label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
