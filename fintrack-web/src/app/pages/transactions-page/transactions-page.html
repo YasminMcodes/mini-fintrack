@@ -7,6 +7,11 @@
 <app-transaction-form [transactionToEdit]="selectedTransaction()"
                       (transactionSaved)="onTransactionSaved()" />
 <input #searchBox type="text" (input)="onSearch(searchBox.value)"  placeholder="Search transactions... " aria-label="Search transactions" />
+<select #typeSelect (change)="onTypeChange(typeSelect.value)" aria-label="Filter by type">
+<option value="">All types</option>
+<option value="Income">Income</option>
+<option value="Expense">Expense</option>
+</select>
 
 <app-transaction-list [transactions]="transactions()"
                       (editRequested)="onEdit($event)"

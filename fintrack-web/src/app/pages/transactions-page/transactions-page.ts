@@ -40,6 +40,9 @@ export class TransactionsPage {
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(()=> this.updateQuery({search: text}), 300);
   }
+  onTypeChange(value:string){
+    this.updateQuery({type: value});
+  }
   selectedTransaction = signal<TransactionModel | null>(null);
   onEdit(transaction: TransactionModel)
   {
