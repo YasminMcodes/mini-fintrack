@@ -5,6 +5,7 @@ import {TransactionService} from '../../services/TransactionService';
 import {TransactionForm} from '../../components/transaction-form/transaction-form';
 import { CurrencyPipe } from '@angular/common';
 import type {TransactionQuery} from '../../models/transaction-query';
+import { CATEGORIES } from '../../models/category';
 @Component({
   imports: [TransactionList,TransactionForm],
   selector: 'app-transactions-page',
@@ -15,6 +16,7 @@ export class TransactionsPage {
   transactions = signal<TransactionModel[]>([]);
   query = signal<TransactionQuery>({});
   private searchTimer?: ReturnType<typeof setTimeout>;
+  categories = CATEGORIES;
   private transactionService = inject(TransactionService);
   constructor()
   {
@@ -42,6 +44,9 @@ export class TransactionsPage {
   }
   onTypeChange(value:string){
     this.updateQuery({type: value});
+  }
+  onCategoryChange(value:string){
+    this.updateQuery({category: value});
   }
   selectedTransaction = signal<TransactionModel | null>(null);
   onEdit(transaction: TransactionModel)
