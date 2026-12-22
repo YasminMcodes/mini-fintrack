@@ -1,18 +1,42 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import type {Transaction as TransactionModel} from '../models/transaction';
 import type { CreateTransaction } from '../models/create-transaction';
 import type {PagedResult} from '../models/paged-result';
 import type { TransactionSummary } from '../models/transaction-summary';
+import type {TransactionQuery} from '../models/transaction-query';
+
 
 
 @Service()
 export class TransactionService {
     private http = inject(HttpClient);
     private apiUrl = "http://localhost:5030/api/transactions";
-    public getTransactions()
+    public getTransactions(query: TransactionQuery = {})
     {
-        return this.http.get<PagedResult<TransactionModel>>(this.apiUrl);
+        let params = new HttpParams();
+        if(query.search){
+            params = params.set('search',query.search);
+        }
+        if(query.type){
+            params = params.set('type', query.type);
+        }
+         if(query.category){
+            params = params.set('category', query.category);
+        }
+         if(query.sortBy){
+            params = params.set('sortBy', query.sortBy);
+        }
+        if(query.sortDir){
+            params = params.set('sortDir',query.sortDir);
+        }
+        if(query.page){
+            params = params.set('page',String(query.page));
+        }
+        if(query.pageSize){
+            params = params.set('pageSize', String(query.pageSize));
+        }
+        return this.http.get<PagedResult<TransactionModel>>(this.apiUrl,{params});
     }
     public getSummary()
     {

@@ -19,7 +19,7 @@ export class TransactionsPage {
   }
   loadTransactions()
   {
-  this.transactionService.getTransactions().subscribe({
+  this.transactionService.getTransactions({ type: 'Expense', sortBy: 'amount', sortDir: 'desc' }).subscribe({
       next:   data => {
           this.transactions.set(data.items);
               },
