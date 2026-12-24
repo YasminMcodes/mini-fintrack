@@ -12,6 +12,11 @@
       <button type="button" class="danger" (click)="deleteRequested.emit(t.id)">Delete</button>
     </li>
   } @empty {
+    @if(hasActiveFilters())
+    {
+      <li>No transactions match your filters.</li>
+    } @else {
     <li>No transactions yet. Add your first one above.</li>
+    }
   }
 </ul>

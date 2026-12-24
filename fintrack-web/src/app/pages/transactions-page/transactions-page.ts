@@ -1,4 +1,4 @@
-import { Component, inject, signal} from '@angular/core';
+import { Component, inject, signal, computed} from '@angular/core';
 import type { Transaction as TransactionModel } from '../../models/transaction';
 import {TransactionList} from '../../components/transaction-list/transaction-list';
 import {TransactionService} from '../../services/TransactionService';
@@ -14,6 +14,7 @@ import { CATEGORIES } from '../../models/category';
 export class TransactionsPage {
   transactions = signal<TransactionModel[]>([]);
   query = signal<TransactionQuery>({});
+  hasActiveFilters = computed(()=> Boolean(this.query().search || this.query().category || this.query().type));
   currentPage = signal<number>(1);
   totalPages = signal<number>(1);
 

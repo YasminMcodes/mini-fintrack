@@ -50,7 +50,9 @@
 </select>
 </div>
 </div>
+
 <app-transaction-list [transactions]="transactions()"
+                      [hasActiveFilters]="hasActiveFilters()"
                       (editRequested)="onEdit($event)"
                       (deleteRequested)="onDelete($event)" />
 
