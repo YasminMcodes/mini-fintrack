@@ -39,6 +39,11 @@ export class TransactionsPage {
   this.transactionService.getTransactions(this.query()).subscribe({
       next:   data => {
           this.isLoading.set(false);
+          if( data.page > data.totalPages && data.totalPages > 0)
+          {
+            this.updateQuery({page: data.totalPages});
+            return;
+          }
           this.transactions.set(data.items);
           this.currentPage.set(data.page);
           this.totalPages.set(data.totalPages);
