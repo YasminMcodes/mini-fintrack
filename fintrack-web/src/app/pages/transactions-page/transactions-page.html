@@ -50,6 +50,9 @@
 </select>
 </div>
 </div>
+@if(isLoading()){
+  <p class="status">Loading...</p>
+}
 
 <app-transaction-list [transactions]="transactions()"
                       [hasActiveFilters]="hasActiveFilters()"

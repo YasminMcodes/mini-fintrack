@@ -15,6 +15,7 @@ export class TransactionsPage {
   transactions = signal<TransactionModel[]>([]);
   query = signal<TransactionQuery>({});
   hasActiveFilters = computed(()=> Boolean(this.query().search || this.query().category || this.query().type));
+  isLoading = signal<boolean>(false);
   currentPage = signal<number>(1);
   totalPages = signal<number>(1);
 
@@ -32,13 +33,16 @@ export class TransactionsPage {
   }
   loadTransactions()
   {
+  this.isLoading.set(true);
   this.transactionService.getTransactions(this.query()).subscribe({
       next:   data => {
+          this.isLoading.set(false);
           this.transactions.set(data.items);
           this.currentPage.set(data.page);
           this.totalPages.set(data.totalPages);
               },
       error: (err) => {
+        this.isLoading.set(false);
         console.error('Failed to load transactions:', err);
       }
   });
