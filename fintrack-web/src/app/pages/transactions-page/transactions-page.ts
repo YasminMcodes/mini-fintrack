@@ -16,6 +16,7 @@ export class TransactionsPage {
   query = signal<TransactionQuery>({});
   hasActiveFilters = computed(()=> Boolean(this.query().search || this.query().category || this.query().type));
   isLoading = signal<boolean>(false);
+  errorMessage = signal<string | null>(null);
   currentPage = signal<number>(1);
   totalPages = signal<number>(1);
 
@@ -34,6 +35,7 @@ export class TransactionsPage {
   loadTransactions()
   {
   this.isLoading.set(true);
+  this.errorMessage.set(null);
   this.transactionService.getTransactions(this.query()).subscribe({
       next:   data => {
           this.isLoading.set(false);
@@ -43,6 +45,7 @@ export class TransactionsPage {
               },
       error: (err) => {
         this.isLoading.set(false);
+        this.errorMessage.set("Could not load transactions. Please try again.");
         console.error('Failed to load transactions:', err);
       }
   });

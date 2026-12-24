@@ -38,3 +38,9 @@
   font-weight: 600;
   color: var(--color-muted);
 }
+.status {
+    color: var(--color-muted);
+}
+.error {
+    color: var(--color-danger);
+}
