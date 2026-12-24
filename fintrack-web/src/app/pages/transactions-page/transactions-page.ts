@@ -1,4 +1,4 @@
-import { Component, inject, signal} from '@angular/core';
+import { Component, inject, signal, computed} from '@angular/core';
 import type { Transaction as TransactionModel } from '../../models/transaction';
 import {TransactionList} from '../../components/transaction-list/transaction-list';
 import {TransactionService} from '../../services/TransactionService';
@@ -14,6 +14,9 @@ import { CATEGORIES } from '../../models/category';
 export class TransactionsPage {
   transactions = signal<TransactionModel[]>([]);
   query = signal<TransactionQuery>({});
+  hasActiveFilters = computed(()=> Boolean(this.query().search || this.query().category || this.query().type));
+  isLoading = signal<boolean>(false);
+  errorMessage = signal<string | null>(null);
   currentPage = signal<number>(1);
   totalPages = signal<number>(1);
 
@@ -31,13 +34,23 @@ export class TransactionsPage {
   }
   loadTransactions()
   {
+  this.isLoading.set(true);
+  this.errorMessage.set(null);
   this.transactionService.getTransactions(this.query()).subscribe({
       next:   data => {
+          this.isLoading.set(false);
+          if( data.page > data.totalPages && data.totalPages > 0)
+          {
+            this.updateQuery({page: data.totalPages});
+            return;
+          }
           this.transactions.set(data.items);
           this.currentPage.set(data.page);
           this.totalPages.set(data.totalPages);
               },
       error: (err) => {
+        this.isLoading.set(false);
+        this.errorMessage.set("Could not load transactions. Please try again.");
         console.error('Failed to load transactions:', err);
       }
   });

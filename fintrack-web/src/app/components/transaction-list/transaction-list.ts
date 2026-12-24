@@ -9,6 +9,7 @@ import {CurrencyPipe, DatePipe} from '@angular/common';
 })
 export class TransactionList {
     transactions = input.required<Transaction[]>();
+    hasActiveFilters = input<boolean>(false);
     editRequested = output<Transaction>();
     deleteRequested = output<number>();
 }

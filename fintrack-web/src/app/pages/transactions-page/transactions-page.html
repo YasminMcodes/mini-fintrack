@@ -50,7 +50,14 @@
 </select>
 </div>
 </div>
+@if(isLoading()){
+  <p class="status">Loading...</p>
+}
+@if(errorMessage()){
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+}
 <app-transaction-list [transactions]="transactions()"
+                      [hasActiveFilters]="hasActiveFilters()"
                       (editRequested)="onEdit($event)"
                       (deleteRequested)="onDelete($event)" />
 
