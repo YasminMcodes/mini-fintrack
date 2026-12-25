@@ -134,7 +134,8 @@ public class TransactionsController : ControllerBase
     }
     [HttpGet("summary")]
     public async Task<IActionResult> GetSummary()
-    {
+    {  
+        
         decimal income =await _context.Transactions
                         .Where(t => t.Type == "Income")
                         .SumAsync(t => t.Amount);
