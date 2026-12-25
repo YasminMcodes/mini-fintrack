@@ -12,10 +12,12 @@ public class TransactionsController : ControllerBase
 {
 
     private readonly FinTrackDbContext _context;
+    private readonly ILogger<TransactionsController> _logger;
 
-    public TransactionsController(FinTrackDbContext context)
+    public TransactionsController(FinTrackDbContext context, ILogger<TransactionsController> logger )
     {
         _context = context;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -90,6 +92,7 @@ public class TransactionsController : ControllerBase
         };
         _context.Transactions.Add(transaction);
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Transaction {Id} was created",transaction.Id);
 
         return CreatedAtAction(
             nameof(GetTransactionById),
@@ -121,15 +124,18 @@ public class TransactionsController : ControllerBase
         Transaction? transaction = await _context.Transactions.FindAsync(id);
         if(transaction == null)
         {
+        _logger.LogWarning("Transaction {Id} was not found",id);
             return NotFound();
         } 
          _context.Transactions.Remove(transaction);
          await _context.SaveChangesAsync();
+         _logger.LogInformation("Transaction {Id} was deleted", transaction.Id);
           return NoContent();
     }
     [HttpGet("summary")]
     public async Task<IActionResult> GetSummary()
-    {
+    {  
+        
         decimal income =await _context.Transactions
                         .Where(t => t.Type == "Income")
                         .SumAsync(t => t.Amount);
