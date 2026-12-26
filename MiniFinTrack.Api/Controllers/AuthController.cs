@@ -38,4 +38,22 @@ public class AuthController : ControllerBase
         var response = new UserResponseDto {Id = user.Id, Email = user.Email};
         return StatusCode(StatusCodes.Status201Created,response);
     }
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginDto dto)
+    {
+        string email = dto.Email.Trim().ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if(user == null)
+        {
+            return Problem(title: "Invalid email or password.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+        var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+        if(result == PasswordVerificationResult.Failed)
+        {
+            _logger.LogWarning("Failed login attempt for user {Id}", user.Id);
+            return Problem(title: "Invalid email or password.", statusCode: StatusCodes.Status401Unauthorized);
+        }
+
+        return Ok("logged in");
+    }
 }
