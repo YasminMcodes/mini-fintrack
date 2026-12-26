@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MiniFinTrack.Api.Data;
+using MiniFinTrack.Api.Models;
+using Microsoft.AspNetCore.Identity;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -22,7 +24,7 @@ builder.Services.AddDbContext<FinTrackDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
-
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 var app = builder.Build();
 app.UseExceptionHandler();
 
