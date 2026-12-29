@@ -3,9 +3,11 @@ using MiniFinTrack.Api.Models;
 using MiniFinTrack.Api.Dtos;
 using MiniFinTrack.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MiniFinTrack.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/transactions")]
 public class TransactionsController : ControllerBase
