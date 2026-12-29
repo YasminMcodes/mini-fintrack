@@ -4,6 +4,9 @@ using MiniFinTrack.Api.Data;
 using Microsoft.AspNetCore.Identity;
 using MiniFinTrack.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using Microsoft.IdentityModel.JsonWebTokens;
+
 namespace MiniFinTrack.Api.Controllers;
 
 
@@ -53,7 +56,11 @@ public class AuthController : ControllerBase
             _logger.LogWarning("Failed login attempt for user {Id}", user.Id);
             return Problem(title: "Invalid email or password.", statusCode: StatusCodes.Status401Unauthorized);
         }
-
-        return Ok("logged in");
+        List<Claim> claims = new List<Claim>
+        {
+             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+             new Claim(JwtRegisteredClaimNames.Email, user.Email)
+        };
+        return Ok(claims.Select(c=> $"{c.Type}={c.Value}"));
     }
 }
