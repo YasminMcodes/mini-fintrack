@@ -6,6 +6,8 @@ using MiniFinTrack.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 namespace MiniFinTrack.Api.Controllers;
 
@@ -17,12 +19,15 @@ public class AuthController : ControllerBase
     private readonly FinTrackDbContext _context;
     private readonly IPasswordHasher<User> _passwordHasher;
     private readonly ILogger<AuthController> _logger; 
+    private readonly IConfiguration _configuration;
 
-    public AuthController(FinTrackDbContext context, IPasswordHasher<User> passwordHasher, ILogger<AuthController> logger)
+    public AuthController(FinTrackDbContext context, IPasswordHasher<User> passwordHasher, ILogger<AuthController> logger,  IConfiguration configuration)
     {
         _context = context;
         _passwordHasher = passwordHasher;
         _logger = logger;
+        _configuration = configuration;
+
     }
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterDto dto)
@@ -61,6 +66,23 @@ public class AuthController : ControllerBase
              new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
              new Claim(JwtRegisteredClaimNames.Email, user.Email)
         };
-        return Ok(claims.Select(c=> $"{c.Type}={c.Value}"));
+        string? keyText = _configuration["Jwt:Key"];
+        if (string.IsNullOrEmpty(keyText))
+        {
+            throw new InvalidOperationException("Jwt:Key is not configured.");
+        }
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyText));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        int minutes = _configuration.GetValue<int>("Jwt:ExpiryMinutes");
+        var descriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(claims),
+                Issuer = _configuration["Jwt:Issuer"],
+                Audience = _configuration["Jwt:Audience"],
+                Expires = DateTime.UtcNow.AddMinutes(minutes),
+                SigningCredentials = credentials
+            };
+            string token = new JsonWebTokenHandler().CreateToken(descriptor);
+            return Ok(new { token });
     }
 }
