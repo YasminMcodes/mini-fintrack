@@ -17,6 +17,7 @@ public class TransactionsApiTests
         // Arrange
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
         var transaction = new
             {
                 Description = "Coffee",
@@ -64,6 +65,8 @@ public class TransactionsApiTests
         // Arrange
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
+
         var transaction = new
             {
             Description = "Coffee",
@@ -107,6 +110,7 @@ public class TransactionsApiTests
         // Arrange
         using var factory = new FinTrackWebApplicationFactory();
         using var client =  factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
         // Act
         var getResponse = await client.GetAsync($"/api/transactions/999999999");
         // Assert
@@ -125,6 +129,7 @@ public class TransactionsApiTests
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
          var postResponse = await client.PostAsJsonAsync(
         "/api/transactions",
         transaction);
@@ -143,6 +148,7 @@ public class TransactionsApiTests
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
          var postResponse = await client.PostAsJsonAsync(
         "/api/transactions",
         transaction);
@@ -161,6 +167,7 @@ public class TransactionsApiTests
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
          var postResponse = await client.PostAsJsonAsync(
         "/api/transactions",
         transaction);
@@ -179,6 +186,7 @@ public class TransactionsApiTests
             };
         using var factory = new FinTrackWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
          var postResponse = await client.PostAsJsonAsync(
         "/api/transactions",
         transaction);
@@ -206,6 +214,7 @@ public class TransactionsApiTests
         // Arrange
         using var factory = new BrokenDatabaseWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AuthTestHelper.AuthenticateAsync(client);
         // Act
         var getResponse = await client.GetAsync("/api/transactions");
         // Assert
@@ -218,7 +227,8 @@ public class TransactionsApiTests
     public async Task GetTransactions_WithPageSize_ReturnsPagedResult()
     {
         using var factory = new FinTrackWebApplicationFactory();
-        using var client = factory.CreateClient();   
+        using var client = factory.CreateClient(); 
+        await AuthTestHelper.AuthenticateAsync(client);  
         string marker = $"paging-{Guid.NewGuid()}";
         List<int> createdIds = new List<int>();
         try
@@ -267,7 +277,8 @@ public class TransactionsApiTests
     public async Task GetTransactions_ByDefault_ReturnsNewestDateFirst()
     {
         using var factory = new FinTrackWebApplicationFactory();
-        using var client = factory.CreateClient();   
+        using var client = factory.CreateClient(); 
+        await AuthTestHelper.AuthenticateAsync(client);  
         string marker = $"date-order-{Guid.NewGuid()}";
         List<int> createdIds = new List<int>();
         try
