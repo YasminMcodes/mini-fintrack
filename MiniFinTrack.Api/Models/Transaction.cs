@@ -7,4 +7,5 @@ public class Transaction
     public string Type { get; set; } = "";
     public string Category { get; set; } = "Other";
     public DateOnly Date {get; set;}
+    public int UserId {get; set;}
 }

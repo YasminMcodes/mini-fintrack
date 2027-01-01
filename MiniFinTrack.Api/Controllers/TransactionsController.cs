@@ -4,6 +4,7 @@ using MiniFinTrack.Api.Dtos;
 using MiniFinTrack.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace MiniFinTrack.Api.Controllers;
 
@@ -25,8 +26,12 @@ public class TransactionsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAllTransactions([FromQuery] TransactionQueryParameters query)
     {
-        IQueryable<Transaction> transactions = _context.Transactions.AsNoTracking();
+        int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+        IQueryable<Transaction> transactions = _context.Transactions
+                              .AsNoTracking()
+                              .Where(t=>t.UserId == userId);
+        
         if(!string.IsNullOrWhiteSpace(query.Type))
         {
             transactions = transactions.Where(t => t.Type == query.Type);
@@ -73,7 +78,8 @@ public class TransactionsController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetTransactionById(int id)
     {
-        Transaction? transaction = await _context.Transactions.FindAsync(id);
+        int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        Transaction? transaction = await _context.Transactions.FirstOrDefaultAsync(t => t.Id ==id && t.UserId == userId);
         if(transaction == null)
         {
             return NotFound();
@@ -84,13 +90,15 @@ public class TransactionsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionDto dto)
     {
+        int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         Transaction transaction = new Transaction
         {
         Description = dto.Description,
         Amount = dto.Amount,
         Type = dto.Type,
         Category = dto.Category,
-        Date = dto.Date!.Value
+        Date = dto.Date!.Value,
+        UserId = userId
         };
         _context.Transactions.Add(transaction);
         await _context.SaveChangesAsync();
@@ -106,7 +114,8 @@ public class TransactionsController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateTransaction(int id,[FromBody] UpdateTransactionDto dto)
     {
-        Transaction? transaction = await _context.Transactions.FindAsync(id);
+        int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        Transaction? transaction = await _context.Transactions.FirstOrDefaultAsync(t=> t.Id == id && t.UserId == userId);
         if(transaction == null)
         {
             return NotFound();
@@ -123,7 +132,8 @@ public class TransactionsController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteTransaction(int id)
     {
-        Transaction? transaction = await _context.Transactions.FindAsync(id);
+        int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        Transaction? transaction = await _context.Transactions.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userId);
         if(transaction == null)
         {
         _logger.LogWarning("Transaction {Id} was not found",id);
@@ -137,11 +147,14 @@ public class TransactionsController : ControllerBase
     [HttpGet("summary")]
     public async Task<IActionResult> GetSummary()
     {  
-        
+        int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         decimal income =await _context.Transactions
+                        .Where(t => t.UserId == userId)
                         .Where(t => t.Type == "Income")
-                        .SumAsync(t => t.Amount);
+                        .SumAsync(t => t.Amount)
+                        ;
         decimal expenses = await _context.Transactions
+                        .Where(t => t.UserId == userId)
                         .Where(t => t.Type == "Expense") 
                         .SumAsync(t => t.Amount);
 
