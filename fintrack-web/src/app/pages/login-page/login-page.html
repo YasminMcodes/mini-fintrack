@@ -1,0 +1,8 @@
+<form>
+    <input [(ngModel)]="email" name="email" type="email" placeholder="Email">
+    <input [(ngModel)]="password" name="password" type="password" placeholder="Password">
+    <button type="button" (click)="onLogin()">Login</button> 
+    @if(error()){
+        <p>{{ error() }}</p>
+    }
+</form>
